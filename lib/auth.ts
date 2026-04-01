@@ -5,6 +5,14 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/db';
 
+const resolvedNextAuthUrl =
+  process.env.NEXTAUTH_URL ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
+
+if (!process.env.NEXTAUTH_URL && resolvedNextAuthUrl) {
+  process.env.NEXTAUTH_URL = resolvedNextAuthUrl;
+}
+
 export const authOptions: AuthOptions = {
   providers: [
     CredentialsProvider({
