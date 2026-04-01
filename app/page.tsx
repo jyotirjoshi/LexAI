@@ -94,10 +94,6 @@ export default function LandingPage() {
       <section className="pt-32 pb-20 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 bg-gold-50 text-gold-700 px-4 py-2 rounded-full text-sm font-medium mb-8 border border-gold-200">
-              <span className="w-2 h-2 bg-gold-500 rounded-full animate-pulse"></span>
-              Powered by Claude AI
-            </div>
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-navy-800 leading-tight mb-6">
               AI-Powered Legal
               <br />

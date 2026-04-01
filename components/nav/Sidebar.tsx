@@ -113,18 +113,11 @@ export default function Sidebar({ userName, firmName, userEmail, userRole }: Sid
 
   return (
     <aside className="w-64 h-screen bg-navy-800 flex flex-col shadow-sidebar shrink-0">
-      {/* Logo */}
+      {/* Wordmark */}
       <div className="px-5 py-5 border-b border-navy-700">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-gold-600 rounded-lg flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-            </svg>
-          </div>
-          <div>
-            <span className="text-white font-bold text-base">LexAI</span>
-            <p className="text-navy-300 text-xs leading-none mt-0.5 truncate max-w-[140px]">{firmName}</p>
-          </div>
+        <div>
+          <span className="text-white font-bold text-base">LexAI</span>
+          <p className="text-navy-300 text-xs leading-none mt-0.5 truncate max-w-[140px]">{firmName}</p>
         </div>
       </div>
 
@@ -145,17 +138,6 @@ export default function Sidebar({ userName, firmName, userEmail, userRole }: Sid
 
         {/* Divider */}
         <div className="my-4 border-t border-navy-700"></div>
-
-        {/* AI Badge */}
-        <div className="px-3 py-2 bg-navy-700 rounded-lg">
-          <div className="flex items-center gap-2 mb-1.5">
-            <div className="w-2 h-2 bg-gold-400 rounded-full animate-pulse"></div>
-            <span className="text-xs font-medium text-gold-400">AI Active</span>
-          </div>
-          <p className="text-xs text-navy-300 leading-relaxed">
-            Claude AI is ready to analyze documents, research law, and draft documents.
-          </p>
-        </div>
       </nav>
 
       {/* User Footer */}

@@ -14,10 +14,15 @@
       "Bash(ls -la \"c:/Users/spars/OneDrive/Desktop/lwaer/\"*.db)",
       "Bash(ls -la \"c:/Users/spars/OneDrive/Desktop/lwaer/prisma/\"*.db)",
       "Bash(wc -l \"c:/Users/spars/OneDrive/Desktop/lwaer/lib/anthropic.ts\" \"c:/Users/spars/OneDrive/Desktop/lwaer/prisma/schema.prisma\" \"c:/Users/spars/OneDrive/Desktop/lwaer/app/\\(dashboard\\)/documents/page.tsx\" \"c:/Users/spars/OneDrive/Desktop/lwaer/app/\\(dashboard\\)/billing/page.tsx\")",
-      "Bash(cat \"c:/Users/spars/OneDrive/Desktop/lwaer/app/\\(dashboard\\)/documents/page.tsx\")"
+      "Bash(cat \"c:/Users/spars/OneDrive/Desktop/lwaer/app/\\(dashboard\\)/documents/page.tsx\")",
+      "Bash(find \"/c/Users/spars/OneDrive/Desktop/lwaer/app/\\(dashboard\\)\" -name \"page.tsx\" -type f)"
     ],
     "additionalDirectories": [
       "C:\\Users\\spars\\OneDrive\\Desktop\\lwaer\\app\\(dashboard)\\documents"
     ]
-  }
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "supabase"
+  ]
 }

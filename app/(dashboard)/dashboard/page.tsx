@@ -100,11 +100,11 @@ export default async function DashboardPage() {
   ];
 
   const quickActions = [
-    { label: 'Upload Document', href: '/documents', icon: '📄' },
-    { label: 'Legal Research', href: '/research', icon: '🔍' },
-    { label: 'Generate Draft', href: '/drafts', icon: '✍️' },
-    { label: 'Log Time', href: '/billing', icon: '⏱️' },
-    { label: 'New Matter', href: '/matters', icon: '📁' },
+    { label: 'Upload Document', href: '/documents' },
+    { label: 'Legal Research', href: '/research' },
+    { label: 'Generate Draft', href: '/drafts' },
+    { label: 'Log Time', href: '/billing' },
+    { label: 'New Matter', href: '/matters' },
   ];
 
   return (
@@ -193,7 +193,6 @@ export default async function DashboardPage() {
                 href={action.href}
                 className="flex items-center gap-3 p-3 rounded-lg hover:bg-navy-50 transition-colors group"
               >
-                <span className="text-lg">{action.icon}</span>
                 <span className="text-sm font-medium text-gray-700 group-hover:text-navy-800">{action.label}</span>
                 <svg className="w-4 h-4 text-gray-300 group-hover:text-navy-400 ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
