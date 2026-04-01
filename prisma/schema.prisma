@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Firm {
+  id           String   @id @default(cuid())
+  name         String
+  address      String?
+  voiceProfile String?  @default("{}")
+  createdAt    DateTime @default(now())
+  users        User[]
+  matters      Matter[]
+  clauses      Clause[]
+  clients      Client[]
+  intakes      Intake[]
+  invoices     Invoice[]
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
+  password      String
+  role          String         @default("ATTORNEY")
+  firmId        String?
+  firm          Firm?          @relation(fields: [firmId], references: [id])
+  createdAt     DateTime       @default(now())
+  documents     Document[]
+  timeEntries   TimeEntry[]
+  researchQueries ResearchQuery[]
+  drafts        Draft[]
+}
+
+model Matter {
+  id          String      @id @default(cuid())
+  title       String
+  type        String
+  status      String      @default("OPEN")
+  clientName  String
+  jurisdiction String?
+  description String?
+  firmId      String
+  firm        Firm        @relation(fields: [firmId], references: [id])
+  assignedTo  String?
+  clientId    String?
+  client      Client?     @relation(fields: [clientId], references: [id])
+  healthScore Int?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  documents   Document[]
+  deadlines   Deadline[]
+  timeEntries TimeEntry[]
+  drafts      Draft[]
+  invoices    Invoice[]
+}
+
+model Document {
+  id               String             @id @default(cuid())
+  filename         String
+  originalName     String
+  mimeType         String
+  size             Int
+  content          String?
+  summary          String?
+  riskScore        Int?
+  riskFactors      String?            @default("[]")
+  keyTerms         String?            @default("[]")
+  parties          String?            @default("[]")
+  matterId         String?
+  matter           Matter?            @relation(fields: [matterId], references: [id])
+  uploadedBy       String
+  uploader         User               @relation(fields: [uploadedBy], references: [id])
+  createdAt        DateTime           @default(now())
+  chunks           DocumentChunk[]
+  clauseExtractions ClauseExtraction[]
+}
+
+model DocumentChunk {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  content    String
+  chunkIndex Int
+  embedding  String?
+}
+
+model Deadline {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  dueDate     DateTime
+  status      String   @default("PENDING")
+  priority    String   @default("MEDIUM")
+  matterId    String
+  matter      Matter   @relation(fields: [matterId], references: [id])
+  dependsOn   String?  @default("[]")
+  reminders   String?  @default("[]")
+  createdAt   DateTime @default(now())
+}
+
+model TimeEntry {
+  id            String   @id @default(cuid())
+  description   String
+  hours         Float
+  billableHours Float?
+  rate          Float?   @default(350)
+  narrative     String?
+  matterId      String
+  matter        Matter   @relation(fields: [matterId], references: [id])
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  date          DateTime @default(now())
+  billable      Boolean  @default(true)
+  billed        Boolean  @default(false)
+  invoiceId     String?
+  invoice       Invoice? @relation(fields: [invoiceId], references: [id])
+  createdAt     DateTime @default(now())
+}
+
+model ResearchQuery {
+  id           String   @id @default(cuid())
+  question     String
+  answer       String?
+  citations    String?  @default("[]")
+  jurisdiction String?
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model Draft {
+  id        String   @id @default(cuid())
+  title     String
+  type      String
+  content   String
+  matterId  String?
+  matter    Matter?  @relation(fields: [matterId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Clause {
+  id           String   @id @default(cuid())
+  title        String
+  type         String
+  content      String
+  tags         String?  @default("[]")
+  jurisdiction String?
+  firmId       String
+  firm         Firm     @relation(fields: [firmId], references: [id])
+  createdBy    String
+  isStandard   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Client {
+  id        String    @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  company   String?
+  type      String    @default("INDIVIDUAL")
+  status    String    @default("LEAD")
+  notes     String?
+  firmId    String
+  firm      Firm      @relation(fields: [firmId], references: [id])
+  intakes   Intake[]
+  matters   Matter[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Intake {
+  id          String   @id @default(cuid())
+  clientId    String?
+  client      Client?  @relation(fields: [clientId], references: [id])
+  firstName   String
+  lastName    String
+  email       String
+  phone       String?
+  matterType  String
+  description String
+  urgency     String   @default("NORMAL")
+  status      String   @default("NEW")
+  source      String?
+  firmId      String
+  firm        Firm     @relation(fields: [firmId], references: [id])
+  aiScore     Int?
+  aiNotes     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Invoice {
+  id         String      @id @default(cuid())
+  invoiceNo  String      @unique
+  matterId   String
+  matter     Matter      @relation(fields: [matterId], references: [id])
+  clientName String
+  amount     Float
+  tax        Float?      @default(0)
+  status     String      @default("DRAFT")
+  dueDate    DateTime?
+  paidDate   DateTime?
+  notes      String?
+  entries    TimeEntry[]
+  firmId     String
+  firm       Firm        @relation(fields: [firmId], references: [id])
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model ClauseExtraction {
+  id          String   @id @default(cuid())
+  documentId  String
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  clauseType  String
+  content     String
+  riskLevel   String   @default("LOW")
+  notes       String?
+  isDeviation Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}

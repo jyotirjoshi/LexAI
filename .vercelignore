@@ -1,0 +1,5 @@
+prisma/dev.db
+prisma/dev.db-journal
+.env
+node_modules
+.next
