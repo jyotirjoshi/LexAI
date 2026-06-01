@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
+import { motion } from 'framer-motion';
+import { LayoutDashboard, FileText, Search, Activity, Edit3, BookOpen, Briefcase, Users, FileCheck, CreditCard, PieChart, AlertCircle, ShieldCheck, BarChart4, Box, Network, Globe, Lock, SlidersHorizontal, LogOut, Sparkles } from 'lucide-react';
 
 interface NavItem {
   href: string;
@@ -15,152 +17,122 @@ interface SidebarProps {
   firmName: string;
   userEmail: string;
   userRole: string;
+  collapsed?: boolean;
+  onToggleAssistant?: () => void;
 }
 
 const navItems: NavItem[] = [
-  {
-    href: '/dashboard',
-    label: 'Dashboard',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-      </svg>
-    ),
-  },
-  {
-    href: '/documents',
-    label: 'Documents',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-    ),
-  },
-  {
-    href: '/research',
-    label: 'Research',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg>
-    ),
-  },
-  {
-    href: '/drafts',
-    label: 'Drafts',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-      </svg>
-    ),
-  },
-  {
-    href: '/clause-library',
-    label: 'Clause Library',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
-      </svg>
-    ),
-  },
-  {
-    href: '/matters',
-    label: 'Matters',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-      </svg>
-    ),
-  },
-  {
-    href: '/intake',
-    label: 'Intake CRM',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-      </svg>
-    ),
-  },
-  {
-    href: '/billing',
-    label: 'Billing',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-  },
-  {
-    href: '/analytics',
-    label: 'Analytics',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-      </svg>
-    ),
-  },
+  { href: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+  { href: '/matters', label: 'Matters & Cases', icon: <Briefcase className="w-4 h-4" /> },
+  { href: '/documents', label: 'Document Hub', icon: <FileText className="w-4 h-4" /> },
+  { href: '/workflows', label: 'Workflows', icon: <Network className="w-4 h-4" /> },
+  { href: '/billing', label: 'Financials', icon: <CreditCard className="w-4 h-4" /> },
+  { href: '/trust', label: 'Trust Accounting', icon: <ShieldCheck className="w-4 h-4" /> },
+  { href: '/intake', label: 'Client Intake', icon: <Users className="w-4 h-4" /> },
+  { href: '/conflicts', label: 'Conflicts Check', icon: <AlertCircle className="w-4 h-4" /> },
+  { href: '/compliance', label: 'Compliance & GDPR', icon: <Lock className="w-4 h-4" /> },
+  { href: '/analytics', label: 'Firm Analytics', icon: <BarChart4 className="w-4 h-4" /> },
 ];
 
-export default function Sidebar({ userName, firmName, userEmail, userRole }: SidebarProps) {
+export default function Sidebar({ userName, firmName, userEmail, userRole, collapsed = false, onToggleAssistant }: SidebarProps) {
   const pathname = usePathname();
 
   function isActive(href: string): boolean {
-    if (href === '/dashboard') {
-      return pathname === '/dashboard';
-    }
+    if (href === '/dashboard') return pathname === '/dashboard';
     return pathname.startsWith(href);
   }
 
   return (
-    <aside className="w-64 h-screen bg-navy-800 flex flex-col shadow-sidebar shrink-0">
-      {/* Wordmark */}
-      <div className="px-5 py-5 border-b border-navy-700">
-        <div>
-          <span className="text-white font-bold text-base">LexAI</span>
-          <p className="text-navy-300 text-xs leading-none mt-0.5 truncate max-w-[140px]">{firmName}</p>
-        </div>
+    <aside className={`${collapsed ? 'w-[80px]' : 'w-[260px]'} h-screen bg-[#0A0F1C] flex flex-col shrink-0 transition-all duration-300 relative border-r border-white/5`}>
+      {/* Background Glow */}
+      <div className="absolute top-0 left-0 right-0 h-64 bg-gradient-to-b from-indigo-500/10 to-transparent pointer-events-none" />
+
+      {/* Brand Header */}
+      <div className="h-20 flex items-center px-6 border-b border-white/5 relative z-10">
+        <Link href="/dashboard" className="flex items-center gap-3 w-full">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+            <Box className="w-4 h-4 text-white" />
+          </div>
+          {!collapsed && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex-1 min-w-0">
+              <h1 className="text-white font-extrabold text-lg tracking-tight">LexAI</h1>
+              <p className="text-indigo-200/60 text-[10px] font-bold uppercase tracking-widest truncate leading-none mt-0.5">{firmName}</p>
+            </motion.div>
+          )}
+        </Link>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 overflow-y-auto">
-        <div className="space-y-1">
-          {navItems.map((item) => (
+      <div className="flex-1 overflow-y-auto hide-scrollbar py-6 px-3 space-y-1 relative z-10">
+        {!collapsed && <p className="px-3 text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3">Core Modules</p>}
+        {navItems.map((item) => {
+          const active = isActive(item.href);
+          return (
             <Link
               key={item.href}
               href={item.href}
-              className={`nav-item ${isActive(item.href) ? 'active' : ''}`}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-all group relative overflow-hidden ${
+                active ? 'text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'
+              }`}
+              title={collapsed ? item.label : undefined}
             >
-              {item.icon}
-              <span>{item.label}</span>
+              {active && (
+                <motion.div layoutId="sidebar-active" className="absolute inset-0 bg-indigo-500/10 rounded-xl" />
+              )}
+              {active && (
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-1/2 bg-indigo-500 rounded-r-full shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
+              )}
+              <span className={`relative z-10 transition-colors ${active ? 'text-indigo-400' : 'text-slate-500 group-hover:text-slate-300'}`}>
+                {item.icon}
+              </span>
+              {!collapsed && <span className="relative z-10">{item.label}</span>}
             </Link>
-          ))}
-        </div>
+          );
+        })}
 
-        {/* Divider */}
-        <div className="my-4 border-t border-navy-700"></div>
-      </nav>
+        {!collapsed && <div className="my-6 border-t border-white/5 mx-3" />}
+        
+        {/* Ask AI Button */}
+        <button
+          onClick={onToggleAssistant}
+          className="w-full relative group overflow-hidden rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-white/5 p-3 text-left transition-all mt-4"
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'} relative z-10`}>
+            <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
+            {!collapsed && (
+              <div>
+                <p className="text-sm font-bold text-white leading-none">LexAI Assistant</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-1.5">Cmd + J to open</p>
+              </div>
+            )}
+          </div>
+        </button>
+      </div>
 
-      {/* User Footer */}
-      <div className="p-3 border-t border-navy-700">
-        <div className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-navy-700 transition-colors">
-          <div className="w-8 h-8 bg-navy-600 rounded-full flex items-center justify-center shrink-0">
-            <span className="text-sm font-semibold text-white">
+      {/* User Profile */}
+      <div className="p-4 border-t border-white/5 relative z-10">
+        <div className="flex items-center gap-3 p-2 rounded-xl bg-slate-800/30 border border-white/5">
+          <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
+            <span className="text-sm font-black text-indigo-400">
               {userName.charAt(0).toUpperCase()}
             </span>
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white truncate">{userName}</p>
-            <p className="text-xs text-navy-400 truncate">{userRole}</p>
-          </div>
-          <button
-            onClick={() => signOut({ callbackUrl: '/login' })}
-            className="text-navy-400 hover:text-white transition-colors p-1"
-            title="Sign out"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </button>
+          {!collapsed && (
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold text-white truncate leading-none">{userName}</p>
+              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1 truncate">{userRole}</p>
+            </div>
+          )}
+          {!collapsed && (
+            <button
+              onClick={() => signOut({ callbackUrl: '/login' })}
+              className="p-1.5 text-slate-500 hover:text-white hover:bg-white/10 rounded-lg transition-colors shrink-0"
+              title="Sign out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
     </aside>

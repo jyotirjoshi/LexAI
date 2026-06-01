@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { NextAuthProvider } from '@/components/providers/SessionProvider';
+import ThemeProvider from '@/components/providers/ThemeProvider';
+import PWARegister from '@/components/providers/PWARegister';
+
+import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
 
 export const metadata: Metadata = {
   title: {
@@ -34,7 +38,12 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <NextAuthProvider>{children}</NextAuthProvider>
+        <SmoothScrollProvider>
+          <ThemeProvider>
+            <NextAuthProvider>{children}</NextAuthProvider>
+            <PWARegister />
+          </ThemeProvider>
+        </SmoothScrollProvider>
       </body>
     </html>
   );

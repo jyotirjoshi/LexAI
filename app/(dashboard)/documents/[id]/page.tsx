@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { formatDate, formatFileSize, getRiskColor } from '@/lib/utils';
+import VersionHistory from '@/components/documents/VersionHistory';
+import SignatureRequest from '@/components/documents/SignatureRequest';
 
 interface DocumentDetail {
   id: string;
@@ -18,6 +20,16 @@ interface DocumentDetail {
   keyTerms?: string;
   parties?: string;
   matter?: { id: string; title: string };
+  versions?: Array<{
+    id: string;
+    versionNumber: number;
+    filename: string;
+    size: number;
+    content?: string | null;
+    createdAt: string;
+    changeNote?: string | null;
+    uploader?: { name?: string | null; email?: string | null } | null;
+  }>;
   createdAt: string;
 }
 
@@ -33,11 +45,26 @@ export default function DocumentDetailPage() {
   const [question, setQuestion] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [querying, setQuerying] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'qa' | 'clauses' | 'obligations'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'qa' | 'clauses' | 'obligations' | 'redline' | 'versions' | 'signature'>('overview');
   const [clauses, setClauses] = useState<{ id: string; clauseType: string; content: string; riskLevel: string; notes: string; isDeviation: boolean }[]>([]);
   const [obligations, setObligations] = useState<{ party: string; obligation: string; deadline?: string; consequence: string; priority: string }[]>([]);
   const [extractingClauses, setExtractingClauses] = useState(false);
   const [extractingObligations, setExtractingObligations] = useState(false);
+  const [redlineSuggestions, setRedlineSuggestions] = useState<{ type: string; original: string; suggested: string; explanation: string }[]>([]);
+  const [redlineSources, setRedlineSources] = useState<string[]>([]);
+  const [redlining, setRedlining] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
+
+  useEffect(() => {
+    const syncOnlineState = () => setIsOnline(navigator.onLine);
+    syncOnlineState();
+    window.addEventListener('online', syncOnlineState);
+    window.addEventListener('offline', syncOnlineState);
+    return () => {
+      window.removeEventListener('online', syncOnlineState);
+      window.removeEventListener('offline', syncOnlineState);
+    };
+  }, []);
 
   useEffect(() => {
     async function fetchDocument() {
@@ -57,6 +84,7 @@ export default function DocumentDetailPage() {
   }, [params.id]);
 
   async function handleExtractClauses() {
+    if (!isOnline) return;
     setExtractingClauses(true);
     const res = await fetch(`/api/documents/${params.id}/extract-clauses`, { method: 'POST' });
     if (res.ok) { const data = await res.json(); setClauses(data.clauses || []); }
@@ -64,6 +92,7 @@ export default function DocumentDetailPage() {
   }
 
   async function handleExtractObligations() {
+    if (!isOnline) return;
     setExtractingObligations(true);
     const res = await fetch(`/api/documents/${params.id}/extract-obligations`, { method: 'POST' });
     if (res.ok) { const data = await res.json(); setObligations(data.obligations || []); }
@@ -72,6 +101,7 @@ export default function DocumentDetailPage() {
 
   async function handleAskQuestion(e: React.FormEvent) {
     e.preventDefault();
+    if (!isOnline) return;
     if (!question.trim() || querying) return;
 
     const userMessage = question.trim();
@@ -97,6 +127,37 @@ export default function DocumentDetailPage() {
     } finally {
       setQuerying(false);
     }
+  }
+
+  async function handleRunRedline() {
+    if (!isOnline) return;
+    setRedlining(true);
+    const res = await fetch(`/api/documents/${params.id}/redline`, { method: 'POST' });
+    if (res.ok) {
+      const data = await res.json();
+      setRedlineSuggestions(data.suggestions || []);
+      setRedlineSources(data.playbookSource || []);
+    }
+    setRedlining(false);
+  }
+
+  async function handleExportRedline() {
+    if (!isOnline) return;
+    if (!doc || redlineSuggestions.length === 0) return;
+    const res = await fetch(`/api/documents/${params.id}/redline/export`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ docName: doc.originalName, suggestions: redlineSuggestions }),
+    });
+
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${doc.originalName.replace(/\s+/g, '-').toLowerCase()}-redline.docx`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   if (loading) {
@@ -139,6 +200,12 @@ export default function DocumentDetailPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
+      {!isOnline && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Offline mode is active. Cached document details may still be available, but live Q&A, redlining, and uploads are paused until you reconnect.
+        </div>
+      )}
+
       {/* Back Navigation */}
       <Link href="/documents" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-navy-800 transition-colors">
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -193,6 +260,9 @@ export default function DocumentDetailPage() {
         <button onClick={() => setActiveTab('qa')} className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'qa' ? 'tab-active' : 'text-gray-500 hover:text-gray-700'}`}>Ask Questions</button>
         <button onClick={() => setActiveTab('clauses')} className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'clauses' ? 'tab-active' : 'text-gray-500 hover:text-gray-700'}`}>Clause Extraction</button>
         <button onClick={() => setActiveTab('obligations')} className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'obligations' ? 'tab-active' : 'text-gray-500 hover:text-gray-700'}`}>Obligations</button>
+        <button onClick={() => setActiveTab('redline')} className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'redline' ? 'tab-active' : 'text-gray-500 hover:text-gray-700'}`}>Redline</button>
+        <button onClick={() => setActiveTab('versions')} className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'versions' ? 'tab-active' : 'text-gray-500 hover:text-gray-700'}`}>Versions</button>
+        <button onClick={() => setActiveTab('signature')} className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'signature' ? 'tab-active' : 'text-gray-500 hover:text-gray-700'}`}>E-Sign</button>
       </div>
 
       {activeTab === 'overview' && (
@@ -294,8 +364,8 @@ export default function DocumentDetailPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-sm text-gray-500">{clauses.length > 0 ? `${clauses.length} clauses extracted` : 'Extract and classify all clauses from this document'}</p>
-            <button onClick={handleExtractClauses} disabled={extractingClauses} className="flex items-center gap-2 px-4 py-2 bg-navy-800 text-white rounded-lg text-sm font-semibold hover:bg-navy-700 disabled:opacity-50">
-              {extractingClauses ? <><svg className="w-4 h-4 spinner" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Extracting...</> : '⚡ Extract Clauses'}
+            <button onClick={handleExtractClauses} disabled={extractingClauses || !isOnline} className="flex items-center gap-2 px-4 py-2 bg-navy-800 text-white rounded-lg text-sm font-semibold hover:bg-navy-700 disabled:opacity-50">
+              {extractingClauses ? <><svg className="w-4 h-4 spinner" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Extracting...</> : isOnline ? '⚡ Extract Clauses' : 'Offline'}
             </button>
           </div>
           {clauses.length === 0 && !extractingClauses && (
@@ -325,8 +395,8 @@ export default function DocumentDetailPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-sm text-gray-500">{obligations.length > 0 ? `${obligations.length} obligations found` : 'Extract all obligations, deadlines, and consequences'}</p>
-            <button onClick={handleExtractObligations} disabled={extractingObligations} className="flex items-center gap-2 px-4 py-2 bg-navy-800 text-white rounded-lg text-sm font-semibold hover:bg-navy-700 disabled:opacity-50">
-              {extractingObligations ? 'Extracting...' : '⚡ Extract Obligations'}
+            <button onClick={handleExtractObligations} disabled={extractingObligations || !isOnline} className="flex items-center gap-2 px-4 py-2 bg-navy-800 text-white rounded-lg text-sm font-semibold hover:bg-navy-700 disabled:opacity-50">
+              {extractingObligations ? 'Extracting...' : isOnline ? '⚡ Extract Obligations' : 'Offline'}
             </button>
           </div>
           {obligations.length === 0 && !extractingObligations && (
@@ -414,16 +484,73 @@ export default function DocumentDetailPage() {
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask a question about this document..."
               className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-transparent"
-              disabled={querying}
+              disabled={querying || !isOnline}
             />
             <button
               type="submit"
-              disabled={!question.trim() || querying}
+              disabled={!question.trim() || querying || !isOnline}
               className="px-4 py-2.5 bg-navy-800 text-white rounded-lg text-sm font-medium hover:bg-navy-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Ask
+              {isOnline ? 'Ask' : 'Offline'}
             </button>
           </form>
+        </div>
+      )}
+
+      {activeTab === 'redline' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between rounded-xl bg-white p-4 shadow-card">
+            <div>
+              <p className="text-sm font-semibold text-navy-800">Playbook Redlining</p>
+              <p className="text-xs text-gray-500">Compare this contract with firm standards in Knowledge Base and generate tracked-change suggestions.</p>
+              {redlineSources.length > 0 && <p className="mt-1 text-xs text-gray-500">Sources: {redlineSources.join(', ')}</p>}
+            </div>
+            <div className="flex gap-2">
+              <button onClick={handleRunRedline} disabled={redlining || !isOnline} className="rounded-lg bg-navy-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                {redlining ? 'Running...' : isOnline ? 'Run Redline' : 'Offline'}
+              </button>
+              <button onClick={handleExportRedline} disabled={redlineSuggestions.length === 0 || !isOnline} className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold disabled:opacity-50">
+                Export DOCX
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {redlineSuggestions.length === 0 && !redlining && (
+              <div className="rounded-xl bg-white p-6 text-sm text-gray-500 shadow-card">Run redline to generate additions/removals/edits in red-green style.</div>
+            )}
+
+            {redlineSuggestions.map((item, idx) => (
+              <div key={idx} className="rounded-xl bg-white p-5 shadow-card">
+                <div className="mb-2 flex items-center gap-2">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${item.type === 'ADD' ? 'bg-green-100 text-green-700' : item.type === 'REMOVE' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{item.type}</span>
+                </div>
+                <p className="mb-2 rounded border-l-4 border-red-400 bg-red-50 p-2 text-xs text-red-700">{item.original}</p>
+                <p className="mb-2 rounded border-l-4 border-green-400 bg-green-50 p-2 text-xs text-green-700">{item.suggested}</p>
+                <p className="text-xs text-gray-500">{item.explanation}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'versions' && (
+        <div className="bg-white rounded-xl shadow-card p-6 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-navy-800">Version History</h2>
+            <p className="text-sm text-gray-500">Compare versions and restore a previous revision when needed.</p>
+          </div>
+          <VersionHistory documentId={doc.id} versions={doc.versions || []} />
+        </div>
+      )}
+
+      {activeTab === 'signature' && (
+        <div className="space-y-4">
+          <div className="rounded-xl bg-white p-6 shadow-card">
+            <h2 className="text-base font-semibold text-navy-800">Send for Signature</h2>
+            <p className="mt-1 text-sm text-gray-500">Create a legally tracked signature request and send the signing link to recipients.</p>
+          </div>
+          <SignatureRequest documentId={doc.id} documentName={doc.originalName} />
         </div>
       )}
     </div>

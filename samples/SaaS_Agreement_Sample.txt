@@ -1,0 +1,71 @@
+SOFTWARE-AS-A-SERVICE AGREEMENT
+
+This Software-as-a-Service Agreement ("Agreement") is entered into as of March 1, 2024, by and between CloudTech Solutions LLC ("Provider") and Enterprise Corp ("Customer").
+
+1. SERVICES
+Provider agrees to provide Customer with access to the CloudTech Analytics Platform (the "Service"), including hosting, maintenance, and support.
+
+2. TERM
+Initial term shall be one (1) year from the Effective Date, automatically renewing for successive one-year periods unless either party provides ninety (90) days' written notice of non-renewal.
+
+3. FEES AND PAYMENT
+3.1 Customer shall pay Provider:
+    - Monthly subscription: $5,000 per month for up to 50 users
+    - Setup fee: $15,000 (one-time)
+    - Additional users: $100 per user per month
+
+3.2 Payment Terms: Invoices due net 30 days from invoice date
+3.3 Late Payment: Interest at 1.5% per month (18% annually)
+
+4. SERVICE LEVELS
+Provider guarantees:
+- 99.5% uptime monthly availability (measured over calendar month)
+- Email support response within 4 business hours
+- Critical issue resolution within 8 business hours
+
+4.4 Service Credits: If Provider fails to meet SLAs, Customer entitled to monthly service credits equal to the monthly subscription fee, not to exceed 10%.
+
+5. SUPPORT
+Provider includes:
+- 8am-6pm EST business hours support
+- Premium support available at $1,500/month (24/7 coverage)
+
+6. DATA AND SECURITY
+6.1 Customer Data: Provider shall maintain industry-standard security including:
+    - AES-256 encryption at rest
+    - TLS 1.2+ encryption in transit
+    - Annual third-party security audits
+
+6.2 Backups: Daily backups retained for 30 days minimum
+
+7. LIMITATION OF LIABILITY
+7.1 Except for breaches of confidentiality or indemnification obligations, neither party's total liability shall exceed amounts paid in preceding 12 months.
+
+7.2 Neither party liable for indirect, incidental, or consequential damages.
+
+8. TERMINATION
+8.1 Either party may terminate for material breach, if not cured within 30 days of written notice.
+
+8.2 Immediate termination allowed if:
+    - Party becomes insolvent or files bankruptcy
+    - Either party violates security obligations
+
+8.3 Upon termination, Customer shall have 30 days to retrieve data, then Provider may delete all Customer Data.
+
+9. INTELLECTUAL PROPERTY
+Provider retains all rights to the Service and any improvements. Customer owns all data and content provided to the Service.
+
+10. PERSONAL DATA
+If Customer processes personal data, Provider shall act as Data Processor under the Data Processing Addendum attached as Exhibit A.
+
+11. GOVERNING LAW
+This Agreement governed by laws of Delaware and parties consent to exclusive jurisdiction of Delaware state courts.
+
+IN WITNESS WHEREOF:
+
+CLOUDTECH SOLUTIONS LLC                   ENTERPRISE CORP
+
+By: _______________________               By: _______________________
+Name: Michael Chen                         Name: Patricia Williams
+Title: General Counsel                     Title: VP Operations
+Date: March 1, 2024                        Date: March 1, 2024

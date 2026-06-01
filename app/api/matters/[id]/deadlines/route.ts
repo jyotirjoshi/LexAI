@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/db';
+import { hasRole } from '@/lib/rbac';
+import { canViewMatter } from '@/lib/permissions';
 
 export async function GET(
   req: NextRequest,
@@ -11,6 +13,21 @@ export async function GET(
     const session = await getServerSession(authOptions);
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const user = session.user as { id: string; firmId?: string; role?: string };
+
+    const matter = await prisma.matter.findUnique({
+      where: { id: params.id },
+      select: { id: true, firmId: true, assignedTo: true },
+    });
+
+    if (!matter) {
+      return NextResponse.json({ error: 'Matter not found' }, { status: 404 });
+    }
+
+    if (!canViewMatter(user, matter)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const deadlines = await prisma.deadline.findMany({
@@ -35,6 +52,12 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const user = session.user as { id: string; firmId?: string; role?: string };
+
+    if (!hasRole(user.role, 'PARALEGAL')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const body = await req.json();
     const { title, description, dueDate, priority, dependsOn } = body;
 
@@ -42,10 +65,17 @@ export async function POST(
       return NextResponse.json({ error: 'Title and due date are required' }, { status: 400 });
     }
 
-    // Verify matter exists
-    const matter = await prisma.matter.findUnique({ where: { id: params.id } });
+    // Verify matter exists and user can access it
+    const matter = await prisma.matter.findUnique({
+      where: { id: params.id },
+      select: { id: true, firmId: true, assignedTo: true },
+    });
     if (!matter) {
       return NextResponse.json({ error: 'Matter not found' }, { status: 404 });
+    }
+
+    if (!canViewMatter(user, matter)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const deadline = await prisma.deadline.create({

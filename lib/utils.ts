@@ -143,6 +143,14 @@ export function getMatterTypeLabel(type: string): string {
     TAX: 'Tax',
     BANKRUPTCY: 'Bankruptcy',
     ENVIRONMENTAL: 'Environmental',
+    CONVEYANCING: 'Conveyancing',
+    PROBATE: 'Probate & Wills',
+    PERSONAL_INJURY: 'Personal Injury',
+    CLINICAL_NEGLIGENCE: 'Clinical Negligence',
+    REGULATORY: 'Regulatory',
+    COMPETITION: 'Competition',
+    DATA_PRIVACY: 'Data Privacy',
+    LEGAL_AID: 'Legal Aid',
     OTHER: 'Other',
   };
   return labels[type] || type;

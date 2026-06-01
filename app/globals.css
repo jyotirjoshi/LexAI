@@ -3,17 +3,110 @@
 @tailwind utilities;
 
 :root {
-  --primary: #1e3a5f;
-  --primary-light: #2e5a91;
-  --secondary: #c9a227;
-  --secondary-light: #e2bc3d;
-  --bg: #f8f9fc;
-  --surface: #ffffff;
+  --card: #ffffff;
+  --ring: #2563eb;
+  --input: #e2e8f0;
+  --muted: #f1f5f9;
+  --accent: #f1f5f9;
   --border: #e2e8f0;
-  --muted: #64748b;
-  --danger: #dc2626;
-  --success: #16a34a;
-  --warning: #d97706;
+  --radius: 0.5rem;
+  --chart-1: #2563eb;
+  --chart-2: #0ea5e9;
+  --chart-3: #64748b;
+  --chart-4: #94a3b8;
+  --chart-5: #1d4ed8;
+  --popover: #ffffff;
+  --primary: #2563eb;
+  --sidebar: #ffffff;
+  --secondary: #f1f5f9;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --destructive: #ef4444;
+  --sidebar-ring: #cbd5e1;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-border: #e2e8f0;
+  --card-foreground: #0f172a;
+  --sidebar-primary: #1e293b;
+  --muted-foreground: #64748b;
+  --accent-foreground: #0f172a;
+  --popover-foreground: #0f172a;
+  --primary-foreground: #ffffff;
+  --sidebar-foreground: #334155;
+  --secondary-foreground: #1e293b;
+  --destructive-foreground: #ffffff;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-primary-foreground: #ffffff;
+}
+
+.dark {
+  --card: #0f172a;
+  --ring: #3b82f6;
+  --input: #1e293b;
+  --muted: #1e293b;
+  --accent: #1e293b;
+  --border: #334155;
+  --chart-1: #3b82f6;
+  --chart-2: #0ea5e9;
+  --chart-3: #334155;
+  --chart-4: #475569;
+  --chart-5: #60a5fa;
+  --popover: #0f172a;
+  --primary: #3b82f6;
+  --sidebar: #0f172a;
+  --secondary: #1e293b;
+  --background: #020617;
+  --foreground: #f8fafc;
+  --destructive: #ef4444;
+  --sidebar-ring: #475569;
+  --sidebar-accent: #1e293b;
+  --sidebar-border: #1e293b;
+  --card-foreground: #f8fafc;
+  --sidebar-primary: #3b82f6;
+  --muted-foreground: #94a3b8;
+  --accent-foreground: #f8fafc;
+  --popover-foreground: #f8fafc;
+  --primary-foreground: #ffffff;
+  --sidebar-foreground: #cbd5e1;
+  --secondary-foreground: #f1f5f9;
+  --destructive-foreground: #ffffff;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-primary-foreground: #ffffff;
+}
+
+@theme inline {
+  --color-card: var(--card);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-radius: var(--radius);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-sidebar: var(--sidebar);
+  --color-secondary: var(--secondary);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-card-foreground: var(--card-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
 }
 
 * {
@@ -21,11 +114,15 @@
 }
 
 body {
-  background-color: var(--bg);
-  color: #1e293b;
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.dark body {
+  color: var(--foreground);
 }
 
 /* Scrollbar styles */
@@ -35,21 +132,21 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--muted);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--border);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--primary);
 }
 
 /* Focus styles */
 *:focus-visible {
-  outline: 2px solid #1e3a5f;
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -87,15 +184,15 @@ body {
 
 /* Document upload zone */
 .upload-zone {
-  border: 2px dashed #cbd5e1;
-  border-radius: 12px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
   transition: all 0.2s ease;
 }
 
 .upload-zone:hover,
 .upload-zone.dragging {
-  border-color: #1e3a5f;
-  background-color: #e8eef5;
+  border-color: var(--primary);
+  background-color: var(--secondary);
 }
 
 /* Sidebar nav */
@@ -107,28 +204,28 @@ body {
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: #94a3b8;
+  color: var(--muted-foreground);
   transition: all 0.15s ease;
   text-decoration: none;
 }
 
 .nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--foreground);
 }
 
 .nav-item.active {
-  background-color: rgba(201, 162, 39, 0.15);
-  color: #e2bc3d;
+  background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
 }
 
 /* Animation */
 @keyframes pulse-gold {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.4);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 40%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(201, 162, 39, 0);
+    box-shadow: 0 0 0 8px transparent;
   }
 }
 
@@ -143,7 +240,7 @@ body {
 
 .card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 
 /* Timeline */
@@ -154,7 +251,7 @@ body {
   top: 36px;
   bottom: -8px;
   width: 2px;
-  background: #e2e8f0;
+  background: var(--border);
 }
 
 .timeline-item:last-child::before {
@@ -172,7 +269,7 @@ body {
 
 /* Gradient text */
 .gradient-text {
-  background: linear-gradient(135deg, #1e3a5f 0%, #c9a227 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--chart-2) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -191,7 +288,7 @@ body {
 
 /* Tabs */
 .tab-active {
-  border-bottom: 2px solid #1e3a5f;
-  color: #1e3a5f;
+  border-bottom: 2px solid var(--primary);
+  color: var(--primary);
   font-weight: 600;
 }

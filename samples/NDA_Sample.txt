@@ -1,0 +1,50 @@
+NON-DISCLOSURE AGREEMENT
+
+This Non-Disclosure Agreement ("Agreement") is entered into as of January 15, 2024 (the "Effective Date"), by and between ABC Technology Corporation, a Delaware corporation ("Discloser"), and XYZ Consulting, Inc., a New York corporation ("Recipient").
+
+RECITALS:
+WHEREAS, the Discloser desires to disclose certain confidential information to the Recipient; and
+WHEREAS, the Recipient desires to receive such information under the terms and conditions set forth herein.
+
+NOW, THEREFORE, in consideration of the mutual covenants and agreements contained herein, the parties agree as follows:
+
+1. DEFINITION OF CONFIDENTIAL INFORMATION
+"Confidential Information" means all non-public information disclosed by Discloser to Recipient, including but not limited to technical data, trade secrets, business plans, customer lists, financial information, and strategic plans. Confidential Information shall not include information that:
+(a) Is or becomes publicly available through no breach of this Agreement;
+(b) Is rightfully received by Recipient from a third party without confidentiality obligations;
+(c) Is independently developed by Recipient without use of or reference to the Confidential Information;
+(d) Is required to be disclosed by law, provided Recipient gives Discloser prompt written notice.
+
+2. CONFIDENTIALITY OBLIGATIONS
+Recipient agrees to:
+(a) Maintain the Confidential Information in strict confidence;
+(b) Limit disclosure to employees and contractors with a need to know;
+(c) Implement reasonable security measures to protect the Confidential Information;
+(d) Use the Confidential Information solely for the purpose of evaluating a potential business relationship.
+
+3. TERM AND TERMINATION
+This Agreement shall commence on the Effective Date and continue for a period of three (3) years, unless earlier terminated by either party upon thirty (30) days' written notice. Obligations regarding Confidential Information shall survive termination for an additional two (2) years.
+
+4. RETURN OR DESTRUCTION
+Upon termination or request, Recipient shall promptly return or destroy all Confidential Information and certify such destruction in writing within ten (10) business days.
+
+5. NO LICENSE
+Nothing in this Agreement grants any license or rights to the Confidential Information except as expressly stated herein.
+
+6. LIMITATION OF LIABILITY
+IN NO EVENT SHALL EITHER PARTY BE LIABLE FOR INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, OR PUNITIVE DAMAGES, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+7. GOVERNING LAW
+This Agreement shall be governed by and construed in accordance with the laws of the State of New York, without regard to its conflicts of law principles.
+
+8. ENTIRE AGREEMENT
+This Agreement constitutes the entire agreement between the parties and supersedes all prior negotiations, representations, and agreements, whether written or oral.
+
+IN WITNESS WHEREOF, the parties execute this Agreement as of the date first written above.
+
+ABC TECHNOLOGY CORPORATION                 XYZ CONSULTING, INC.
+
+By: _______________________               By: _______________________
+Name: John Smith                           Name: Sarah Johnson
+Title: VP Business Development             Title: General Manager
+Date: January 15, 2024                     Date: January 15, 2024

@@ -1,0 +1,86 @@
+EMPLOYMENT AGREEMENT
+
+This Employment Agreement ("Agreement") is made effective January 1, 2024, by and between DataCore Inc. ("Company") and Dr. Robert Martinez ("Employee").
+
+1. POSITION AND DUTIES
+Employee is hired as Senior AI Engineer, reporting to VP of Engineering. Employee responsibilities include:
+- Lead development of AI/ML components
+- Manage technical team of 5 engineers
+- Research and implement new AI technologies
+- Present technical findings to executive team
+
+2. COMPENSATION
+2.1 Base Salary: $250,000 annually, paid bi-weekly
+2.2 Sign-on Bonus: $50,000 (payable upon hire)
+2.3 Annual Bonus: Target 30% of base salary based on performance metrics
+2.4 Equity: 5,000 restricted stock units (RSUs)
+    - Vest over 4 years (1-year cliff)
+    - Accelerate 50% upon change of control
+
+3. BENEFITS
+Company provides:
+- Health insurance (medical, dental, vision)
+- 401(k) plan with 4% company match
+- 20 days paid time off annually
+- 10 sick days annually
+- Life insurance: 2x salary
+- Disability insurance
+
+4. CONFIDENTIAL INFORMATION
+Employee agrees to:
+- Maintain strict confidentiality of Company trade secrets
+- Not disclose technical documentation or algorithms
+- Return all proprietary materials upon termination
+- Notify Company of any unauthorized access
+
+5. INTELLECTUAL PROPERTY
+All work product, inventions, and developments created during employment shall be exclusive property of Company. Employee shall execute all necessary documents to perfect Company's intellectual property rights.
+
+ASSIGNMENT OF INVENTIONS: Employee hereby irrevocably assigns to Company all right, title, and interest in any and all inventions, discoveries, works of authorship created, conceived, or developed during employment.
+
+6. NON-COMPETITION
+During employment and for a period of twelve (12) months after termination, Employee agrees not to:
+- Work for direct competitors (AI/ML in fintech sector)
+- Solicit customers or employees of Company
+- Engage in competing business activities
+
+Geographic scope: Worldwide
+
+Exceptions: Company may not enforce non-compete if termination is without cause or due to material breach by Company.
+
+7. EMPLOYMENT AT WILL
+Employment is at-will. Either party may terminate without cause with thirty (30) days' written notice.
+
+8. SEVERANCE
+If Company terminates without cause:
+- Base salary continuation: 6 months
+- Health insurance continuation: 6 months (COBRA)
+- Accelerated vesting: 25% of unvested RSUs
+
+Employee must comply with non-compete and non-solicitation obligations to receive severance.
+
+9. TERMINATION FOR CAUSE
+Cause includes:
+- Gross misconduct
+- Conviction of felony
+- Material breach of confidentiality
+- Unauthorized use of Company property
+- Violation of non-compete clause
+
+10. DISPUTE RESOLUTION
+10.1 Mediation: Disputes first submitted to non-binding mediation
+10.2 Arbitration: If mediation fails, binding arbitration under JAMS rules
+10.3 Fees: Each party bears own attorney fees; arbitrator fees split equally
+10.4 Governing Law: New York law applies
+
+11. ENTIRE AGREEMENT
+This Agreement supersedes all prior negotiations. Modifications require written agreement signed by Company and Employee.
+
+IN WITNESS WHEREOF:
+
+DATACORE INC.                             EMPLOYEE
+
+By: _______________________               _______________________
+Name: Jessica Lee                         Robert Martinez
+Title: CEO                                Date: January 1, 2024
+Date: January 1, 2024

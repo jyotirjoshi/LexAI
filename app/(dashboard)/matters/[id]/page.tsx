@@ -34,6 +34,18 @@ interface TimeEntry {
   date: string;
 }
 
+interface Communication {
+  id: string;
+  direction: string;
+  subject: string;
+  body: string;
+  from: string;
+  to?: string | null;
+  sentAt?: string | null;
+  importedAt: string;
+  createdBy?: { name?: string | null; email?: string | null } | null;
+}
+
 interface Matter {
   id: string;
   title: string;
@@ -54,10 +66,15 @@ export default function MatterDetailPage() {
   const params = useParams();
   const [matter, setMatter] = useState<Matter | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'deadlines' | 'documents' | 'billing' | 'health' | 'court-calc'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'deadlines' | 'documents' | 'billing' | 'health' | 'court-calc' | 'communications'>('overview');
   const [showAddDeadline, setShowAddDeadline] = useState(false);
   const [deadlineForm, setDeadlineForm] = useState({ title: '', description: '', dueDate: '', priority: 'MEDIUM', dependsOn: [] as string[] });
   const [addingDeadline, setAddingDeadline] = useState(false);
+  // Communications state
+  const [communications, setCommunications] = useState<Communication[]>([]);
+  const [commLoading, setCommLoading] = useState(false);
+  const [commForm, setCommForm] = useState({ subject: '', body: '', direction: 'INTERNAL', to: '' });
+  const [sendingComm, setSendingComm] = useState(false);
   const [healthData, setHealthData] = useState<{ score: number; factors: string[]; risks: string[]; recommendations: string[] } | null>(null);
   const [loadingHealth, setLoadingHealth] = useState(false);
   const [courtForm, setCourtForm] = useState({ eventType: 'Filing', eventDate: '', jurisdiction: '', courtType: 'Civil Court' });
@@ -80,6 +97,42 @@ export default function MatterDetailPage() {
       console.error('Failed to fetch matter');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function fetchCommunications() {
+    setCommLoading(true);
+    try {
+      const res = await fetch(`/api/matters/${params.id}/communications`);
+      if (res.ok) {
+        const data = await res.json();
+        setCommunications(data.communications || []);
+      }
+    } catch {
+      console.error('Failed to fetch communications');
+    } finally {
+      setCommLoading(false);
+    }
+  }
+
+  async function sendCommunication(e: React.FormEvent) {
+    e.preventDefault();
+    if (!commForm.body.trim()) return;
+    setSendingComm(true);
+    try {
+      const res = await fetch(`/api/matters/${params.id}/communications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(commForm),
+      });
+      if (res.ok) {
+        setCommForm({ subject: '', body: '', direction: 'INTERNAL', to: '' });
+        await fetchCommunications();
+      }
+    } catch {
+      console.error('Failed to send communication');
+    } finally {
+      setSendingComm(false);
     }
   }
 
@@ -208,12 +261,20 @@ export default function MatterDetailPage() {
 
       {/* Tabs */}
       <div className="flex border-b border-gray-200 flex-wrap">
-        {(['overview', 'deadlines', 'documents', 'billing', 'health', 'court-calc'] as const).map((tab) => (
-          <button key={tab} onClick={() => { setActiveTab(tab); if (tab === 'health' && !healthData) fetchHealth(); }}
+        {(['overview', 'deadlines', 'documents', 'billing', 'health', 'court-calc', 'communications'] as const).map((tab) => (
+          <button key={tab} onClick={() => {
+            setActiveTab(tab);
+            if (tab === 'health' && !healthData) fetchHealth();
+            if (tab === 'communications' && communications.length === 0) fetchCommunications();
+          }}
             className={`px-5 py-3 text-sm font-medium capitalize transition-colors whitespace-nowrap ${activeTab === tab ? 'tab-active' : 'text-gray-500 hover:text-gray-700'}`}>
-            {tab === 'billing' ? 'Time & Billing' : tab === 'health' ? '❤ Health Score' : tab === 'court-calc' ? '⚖ Court Calculator' : tab}
+            {tab === 'billing' ? 'Time & Billing' : tab === 'health' ? '❤ Health Score' : tab === 'court-calc' ? '⚖ Court Calculator' : tab === 'communications' ? '💬 Communications' : tab}
           </button>
         ))}
+        <Link href={`/matters/${matter.id}/prediction`}
+          className="px-5 py-3 text-sm font-medium whitespace-nowrap text-gray-500 hover:text-gray-700 transition-colors">
+          🧠 Case Intelligence
+        </Link>
       </div>
 
       {/* Tab Content */}

@@ -8,6 +8,7 @@ interface Citation {
   case: string;
   citation: string;
   relevance: string;
+  link?: string;
 }
 
 interface ResearchResult {
@@ -102,13 +103,6 @@ export default function ResearchPage() {
     }
   }
 
-  const sampleQuestions = [
-    'What constitutes a material breach of contract in commercial lease agreements?',
-    'What are the elements required to prove wrongful termination in California?',
-    'How does the economic loss rule apply to tort claims in construction disputes?',
-    'What are the statute of limitations for breach of fiduciary duty claims?',
-  ];
-
   return (
     <div className="max-w-7xl mx-auto">
       <div className="flex gap-6">
@@ -147,18 +141,6 @@ export default function ResearchPage() {
               </div>
 
               <div className="flex items-center justify-between">
-                <div className="flex flex-wrap gap-2">
-                  {sampleQuestions.slice(0, 2).map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => setQuestion(q)}
-                      className="text-xs text-navy-600 hover:text-navy-800 underline"
-                    >
-                      Try: &quot;{q.slice(0, 40)}...&quot;
-                    </button>
-                  ))}
-                </div>
                 <button
                   type="submit"
                   disabled={!question.trim() || loading}
@@ -221,22 +203,73 @@ export default function ResearchPage() {
               {/* Citations */}
               {result.citations && result.citations.length > 0 && (
                 <div className="bg-white rounded-xl shadow-card p-6">
-                  <h2 className="text-base font-semibold text-navy-800 mb-4 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-navy-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  <div className="flex items-center gap-2 mb-2">
+                    <h2 className="text-base font-semibold text-navy-800 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-navy-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                      </svg>
+                      Case Citations ({result.citations.length})
+                    </h2>
+                  </div>
+                  {/* AI Citation Disclaimer — required for professional liability */}
+                  <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+                    <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
-                    Case Citations
-                  </h2>
-                  <div className="space-y-4">
-                    {result.citations.map((citation, index) => (
-                      <div key={index} className="p-4 bg-navy-50 rounded-lg border border-navy-100">
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <span className="font-semibold text-navy-800 text-sm">{citation.case}</span>
-                          <span className="text-xs text-navy-600 font-mono shrink-0">{citation.citation}</span>
+                    <p className="text-xs text-amber-800">
+                      <strong>AI-generated citations must be verified in official legal databases before use in court filings or client advice.</strong>{' '}
+                      Use the &quot;Verify&quot; buttons below to check each citation in BAILII (UK), Google Scholar (US/Global), or EUR-Lex (EU).
+                    </p>
+                  </div>
+                  <div className="space-y-3">
+                    {result.citations.map((citation, index) => {
+                      const caseName = encodeURIComponent(citation.case || '');
+                      const isUK = jurisdiction.toLowerCase().includes('england') || jurisdiction.toLowerCase().includes('wales') || jurisdiction.toLowerCase().includes('scotland') || jurisdiction.toLowerCase().includes('northern ireland') || jurisdiction.toLowerCase().includes('uk') || jurisdiction.toLowerCase().includes('sra');
+                      const isEU = jurisdiction.toLowerCase().includes('eu') || jurisdiction.toLowerCase().includes('european') || jurisdiction.toLowerCase().includes('echr') || jurisdiction.toLowerCase().includes('cjeu');
+                      const bailiiUrl = `https://www.bailii.org/cgi-bin/markup.cgi?query=${caseName}`;
+                      const scholarUrl = `https://scholar.google.com/scholar?q=${caseName}`;
+                      const eurlexUrl = `https://eur-lex.europa.eu/search.html?text=${caseName}`;
+                      const verifyUrl = isUK ? bailiiUrl : isEU ? eurlexUrl : scholarUrl;
+                      const verifyLabel = isUK ? 'Verify on BAILII' : isEU ? 'Verify on EUR-Lex' : 'Verify on Google Scholar';
+                      return (
+                        <div
+                          key={index}
+                          className="block p-4 bg-navy-50 rounded-lg border border-navy-100"
+                        >
+                          <div className="flex items-start justify-between gap-2 mb-2 flex-wrap">
+                            <span className="font-semibold text-navy-800 text-sm">{citation.case}</span>
+                            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                              <span className="text-xs text-navy-600 font-mono">{citation.citation}</span>
+                              <a
+                                href={verifyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition-colors"
+                              >
+                                <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                                {verifyLabel}
+                              </a>
+                              {!isUK && !isEU && (
+                                <a
+                                  href={bailiiUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+                                >
+                                  BAILII
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                          <p className="text-xs text-gray-600 mb-2">{citation.relevance}</p>
+                          {citation.link && (
+                            <p className="text-xs text-navy-500 break-all opacity-70">{citation.link}</p>
+                          )}
                         </div>
-                        <p className="text-xs text-gray-600">{citation.relevance}</p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { formatDate } from '@/lib/utils';
 
@@ -206,10 +207,15 @@ export default function IntakePage() {
             </div>
 
             {selected.status !== 'CONVERTED' && selected.status !== 'CLOSED' && (
-              <button onClick={() => handleConvert(selected.id)} disabled={converting === selected.id}
-                className="w-full py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-50">
-                {converting === selected.id ? 'Converting...' : '→ Convert to Matter & Client'}
-              </button>
+              <div className="space-y-2">
+                <Link href={`/intake/${selected.id}/kyc`} className="block w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                  Run KYC / AML Check
+                </Link>
+                <button onClick={() => handleConvert(selected.id)} disabled={converting === selected.id}
+                  className="w-full py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-50">
+                  {converting === selected.id ? 'Converting...' : '→ Convert to Matter & Client'}
+                </button>
+              </div>
             )}
           </div>
         )}

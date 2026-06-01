@@ -1,0 +1,11 @@
+{
+  "id": "ET1",
+  "pdf": "public/forms/uk/ET1.pdf",
+  "fieldMap": {
+    "clientName": "ClaimantName",
+    "matterTitle": "ClaimTitle",
+    "jurisdiction": "TribunalName",
+    "description": "ClaimSummary",
+    "notes": "EvidenceNotes"
+  }
+}

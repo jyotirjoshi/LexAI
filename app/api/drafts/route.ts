@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/db';
 import { generateDraft } from '@/lib/anthropic';
+import { hasRole } from '@/lib/rbac';
+import { canViewMatter } from '@/lib/permissions';
 
 export async function GET(req: NextRequest) {
   try {
@@ -12,6 +14,9 @@ export async function GET(req: NextRequest) {
     }
 
     const user = session.user as { id: string; firmId?: string };
+    if (!user.firmId) {
+      return NextResponse.json({ error: 'No firm context' }, { status: 400 });
+    }
 
     const drafts = await prisma.draft.findMany({
       where: { user: { firmId: user.firmId } },
@@ -37,12 +42,35 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const user = session.user as { id: string; firmId?: string; firmName?: string };
+    const user = session.user as { id: string; firmId?: string; firmName?: string; role?: string };
+    if (!user.firmId) {
+      return NextResponse.json({ error: 'No firm context' }, { status: 400 });
+    }
+
+    if (!hasRole(user.role, 'PARALEGAL')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const body = await req.json();
     const { type, matterId, title, context } = body;
 
     if (!type || !context) {
       return NextResponse.json({ error: 'Type and context are required' }, { status: 400 });
+    }
+
+    if (matterId) {
+      const matter = await prisma.matter.findUnique({
+        where: { id: String(matterId) },
+        select: { id: true, firmId: true, assignedTo: true },
+      });
+
+      if (!matter) {
+        return NextResponse.json({ error: 'Matter not found' }, { status: 404 });
+      }
+
+      if (!canViewMatter(user, matter)) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
     }
 
     // Get firm voice profile

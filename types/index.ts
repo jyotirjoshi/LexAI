@@ -1,4 +1,4 @@
-export type UserRole = 'ADMIN' | 'PARTNER' | 'ATTORNEY' | 'PARALEGAL' | 'STAFF';
+export type UserRole = 'ADMIN' | 'ATTORNEY' | 'PARALEGAL' | 'VIEWER';
 
 export interface User {
   id: string;
@@ -32,6 +32,14 @@ export type MatterType =
   | 'TAX'
   | 'BANKRUPTCY'
   | 'ENVIRONMENTAL'
+  | 'CONVEYANCING'
+  | 'PROBATE'
+  | 'PERSONAL_INJURY'
+  | 'CLINICAL_NEGLIGENCE'
+  | 'REGULATORY'
+  | 'COMPETITION'
+  | 'DATA_PRIVACY'
+  | 'LEGAL_AID'
   | 'OTHER';
 
 export interface Matter {
@@ -224,10 +232,66 @@ export const MATTER_TYPES: Array<{ value: MatterType; label: string }> = [
   { value: 'TAX', label: 'Tax' },
   { value: 'BANKRUPTCY', label: 'Bankruptcy' },
   { value: 'ENVIRONMENTAL', label: 'Environmental' },
+  { value: 'CONVEYANCING', label: 'Conveyancing (UK)' },
+  { value: 'PROBATE', label: 'Probate & Wills' },
+  { value: 'PERSONAL_INJURY', label: 'Personal Injury' },
+  { value: 'CLINICAL_NEGLIGENCE', label: 'Clinical Negligence' },
+  { value: 'REGULATORY', label: 'Regulatory' },
+  { value: 'COMPETITION', label: 'Competition Law' },
+  { value: 'DATA_PRIVACY', label: 'Data Privacy / GDPR' },
+  { value: 'LEGAL_AID', label: 'Legal Aid (CLA)' },
   { value: 'OTHER', label: 'Other' },
 ];
 
 export const JURISDICTIONS = [
+  // UK — England & Wales
+  'England & Wales — Supreme Court',
+  'England & Wales — Court of Appeal',
+  'England & Wales — High Court (Chancery Division)',
+  'England & Wales — High Court (King\'s Bench Division)',
+  'England & Wales — High Court (Family Division)',
+  'England & Wales — Crown Court',
+  'England & Wales — County Court',
+  'England & Wales — Employment Tribunal',
+  'England & Wales — Employment Appeal Tribunal',
+  'England & Wales — First-tier Tribunal',
+  'England & Wales — Upper Tribunal',
+  'England & Wales — Competition Appeal Tribunal',
+  'England & Wales — Intellectual Property Enterprise Court',
+  // UK — Scotland
+  'Scotland — Court of Session',
+  'Scotland — Sheriff Court',
+  'Scotland — Sheriff Appeal Court',
+  'Scotland — Scottish Land Court',
+  // UK — Northern Ireland
+  'Northern Ireland — Court of Appeal',
+  'Northern Ireland — High Court',
+  // UK — Regulators
+  'Solicitors Regulation Authority (SRA)',
+  'Financial Conduct Authority (FCA)',
+  'Competition and Markets Authority (CMA)',
+  'Information Commissioner\'s Office (ICO)',
+  // EU & International
+  'Court of Justice of the European Union (CJEU)',
+  'European Court of Human Rights (ECHR)',
+  'European General Court',
+  'EU — Germany',
+  'EU — France',
+  'EU — Netherlands',
+  'EU — Ireland',
+  'EU — Spain',
+  'EU — Italy',
+  'EU — Belgium',
+  'EU — Sweden',
+  'EU — Poland',
+  // International
+  'International Court of Justice (ICJ)',
+  'International Criminal Court (ICC)',
+  'World Trade Organization (WTO)',
+  'ICSID — International Centre for Settlement of Investment Disputes',
+  'London Court of International Arbitration (LCIA)',
+  'ICC International Court of Arbitration',
+  'Singapore International Arbitration Centre (SIAC)',
   // India — Supreme Court & High Courts
   'Supreme Court of India',
   'Delhi High Court',

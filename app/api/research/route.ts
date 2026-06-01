@@ -3,6 +3,10 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/db';
 import { legalResearch } from '@/lib/anthropic';
+import { logAuditEvent } from '@/lib/audit';
+import { retrieveKnowledgeContext } from '@/lib/rag';
+import { hasRole } from '@/lib/rbac';
+import { truncateText } from '@/lib/ai-utils';
 
 export async function GET(req: NextRequest) {
   try {
@@ -11,7 +15,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const user = session.user as { id: string };
+    const user = session.user as { id: string; firmId?: string };
+    if (!user.firmId) {
+      return NextResponse.json({ error: 'No firm context' }, { status: 400 });
+    }
 
     const queries = await prisma.researchQuery.findMany({
       where: { userId: user.id },
@@ -41,7 +48,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const user = session.user as { id: string };
+    const user = session.user as { id: string; firmId?: string; role?: string };
+    if (!user.firmId) {
+      return NextResponse.json({ error: 'No firm context' }, { status: 400 });
+    }
+
+    if (!hasRole(user.role, 'PARALEGAL')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
     const body = await req.json();
     const { question, jurisdiction } = body;
 
@@ -49,7 +63,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Question is required' }, { status: 400 });
     }
 
-    const result = await legalResearch(question, jurisdiction || 'Federal');
+    const ragHits = user.firmId ? await retrieveKnowledgeContext(user.firmId, question, 4) : [];
+    const ragContext = ragHits.length
+      ? ragHits
+          .map((hit) => `- ${truncateText(hit.title, 120)}: ${truncateText(hit.content, 180)}`)
+          .join('\n')
+      : '';
+
+    const result = await legalResearch(
+      truncateText(question, 2000),
+      jurisdiction || 'Federal',
+      ragContext
+    );
 
     // Save to database
     const query = await prisma.researchQuery.create({
@@ -60,6 +85,18 @@ export async function POST(req: NextRequest) {
         jurisdiction: jurisdiction || 'Federal',
         userId: user.id,
       },
+    });
+
+    await logAuditEvent({
+      firmId: user.firmId,
+      userId: user.id,
+      action: 'AI_RESEARCH_QUERY',
+      resourceType: 'research',
+      resourceId: query.id,
+        metadata: {
+          jurisdiction: jurisdiction || 'Federal',
+          ragHits: ragHits.map((hit) => ({ title: hit.title, score: hit.score })),
+        },
     });
 
     return NextResponse.json({ result, query });

@@ -9,83 +9,129 @@ datasource db {
 }
 
 model Firm {
-  id           String   @id @default(cuid())
-  name         String
-  address      String?
-  voiceProfile String?  @default("{}")
-  createdAt    DateTime @default(now())
-  users        User[]
-  matters      Matter[]
-  clauses      Clause[]
-  clients      Client[]
-  intakes      Intake[]
-  invoices     Invoice[]
-  knowledgeDocs     KnowledgeDocument[]
-  auditLogs         AuditLog[]
-  workflows         WorkflowTemplate[]
-  litigationCases   LitigationCase[]
-  dueDiligence      DueDiligenceProject[]
-  portalShares      ClientPortalShare[]
+  id                       String                @id @default(cuid())
+  name                     String
+  address                  String?
+  voiceProfile             String?               @default("{}")
+  legalAccountingCompliant Boolean               @default(false)
+  retentionPeriodYears     Int                   @default(6)
+  logoUrl                  String?
+  brandColor               String?               @default("#1e3a5f")
+  country                  String?               @default("UK")
+  practiceAreas            String[]              @default([])
+  vatNumber                String?
+  sraFirmNumber            String?
+  createdAt                DateTime              @default(now())
+  users                    User[]
+  matters                  Matter[]
+  clauses                  Clause[]
+  clients                  Client[]
+  intakes                  Intake[]
+  invoices                 Invoice[]
+  knowledgeDocs            KnowledgeDocument[]
+  auditLogs                AuditLog[]
+  workflows                WorkflowTemplate[]
+  litigationCases          LitigationCase[]
+  dueDiligence             DueDiligenceProject[]
+  portalShares             ClientPortalShare[]
+  conflictChecks           ConflictCheck[]
+  trustAccounts            TrustAccount[]
+  communications           Communication[]
+  portalTokens             PortalToken[]
+  calendarConnections      CalendarConnection[]
+  calendarEventSyncs       CalendarEventSync[]
+  activityCaptures         ActivityCapture[]
+  signatureRequests        SignatureRequest[]
+  kycRecords               KycRecord[]
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String
-  password      String
-  role          String         @default("ATTORNEY")
-  firmId        String?
-  firm          Firm?          @relation(fields: [firmId], references: [id])
-  createdAt     DateTime       @default(now())
-  documents     Document[]
-  timeEntries   TimeEntry[]
-  researchQueries ResearchQuery[]
-  drafts        Draft[]
-  conversations     AiConversation[]
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  name                String
+  password            String
+  role                String               @default("ATTORNEY")
+  sraNumber           String?
+  barNumber           String?
+  barState            String?
+  mfaEnabled          Boolean              @default(false)
+  mfaSecret           String?
+  mfaBackupCodes      String?              @default("[]")
+  preferredCurrency   String?              @default("GBP")
+  timezone            String?              @default("Europe/London")
+  firmId              String?
+  firm                Firm?                @relation(fields: [firmId], references: [id])
+  createdAt           DateTime             @default(now())
+  documents           Document[]
+  timeEntries         TimeEntry[]
+  activityCaptures    ActivityCapture[]
+  researchQueries     ResearchQuery[]
+  drafts              Draft[]
+  conversations       AiConversation[]
+  auditLogs           AuditLog[]
+  conflictChecks      ConflictCheck[]
+  trustTransactions   TrustTransaction[]
+  communications      Communication[]
+  signatureRequests   SignatureRequest[]
+  calendarConnections CalendarConnection[]
+  documentVersions    DocumentVersion[]
+  kycRecordsChecked   KycRecord[]
 }
 
 model Matter {
-  id          String      @id @default(cuid())
-  title       String
-  type        String
-  status      String      @default("OPEN")
-  clientName  String
-  jurisdiction String?
-  description String?
-  firmId      String
-  firm        Firm        @relation(fields: [firmId], references: [id])
-  assignedTo  String?
-  clientId    String?
-  client      Client?     @relation(fields: [clientId], references: [id])
-  healthScore Int?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  documents   Document[]
-  deadlines   Deadline[]
-  timeEntries TimeEntry[]
-  drafts      Draft[]
-  invoices    Invoice[]
+  id                   String              @id @default(cuid())
+  title                String
+  type                 String
+  status               String              @default("OPEN")
+  clientName           String
+  jurisdiction         String?
+  description          String?
+  firmId               String
+  firm                 Firm                @relation(fields: [firmId], references: [id])
+  assignedTo           String?
+  clientId             String?
+  client               Client?             @relation(fields: [clientId], references: [id])
+  healthScore          Int?
+  retentionPeriodYears Int?                @default(6)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  documents            Document[]
+  deadlines            Deadline[]
+  timeEntries          TimeEntry[]
+  activityCaptures     ActivityCapture[]
+  drafts               Draft[]
+  invoices             Invoice[]
+  conflictChecks       ConflictCheck[]
+  trustAccounts        TrustAccount[]
+  communications       Communication[]
+  portalTokens         PortalToken[]
+  calendarEventSyncs   CalendarEventSync[]
 }
 
 model Document {
-  id               String             @id @default(cuid())
-  filename         String
-  originalName     String
-  mimeType         String
-  size             Int
-  content          String?
-  summary          String?
-  riskScore        Int?
-  riskFactors      String?            @default("[]")
-  keyTerms         String?            @default("[]")
-  parties          String?            @default("[]")
-  matterId         String?
-  matter           Matter?            @relation(fields: [matterId], references: [id])
-  uploadedBy       String
-  uploader         User               @relation(fields: [uploadedBy], references: [id])
-  createdAt        DateTime           @default(now())
-  chunks           DocumentChunk[]
-  clauseExtractions ClauseExtraction[]
+  id                 String             @id @default(cuid())
+  filename           String
+  originalName       String
+  mimeType           String
+  size               Int
+  content            String?
+  summary            String?
+  riskScore          Int?
+  riskFactors        String?            @default("[]")
+  keyTerms           String?            @default("[]")
+  parties            String?            @default("[]")
+  matterId           String?
+  matter             Matter?            @relation(fields: [matterId], references: [id])
+  uploadedBy         String
+  uploader           User               @relation(fields: [uploadedBy], references: [id])
+  createdAt          DateTime           @default(now())
+  sharedWithClientAt DateTime?
+  sharedById         String?
+  signatureStatus    String             @default("NONE")
+  chunks             DocumentChunk[]
+  clauseExtractions  ClauseExtraction[]
+  versions           DocumentVersion[]
+  signatureRequests  SignatureRequest[]
 }
 
 model DocumentChunk {
@@ -98,17 +144,18 @@ model DocumentChunk {
 }
 
 model Deadline {
-  id          String   @id @default(cuid())
-  title       String
-  description String?
-  dueDate     DateTime
-  status      String   @default("PENDING")
-  priority    String   @default("MEDIUM")
-  matterId    String
-  matter      Matter   @relation(fields: [matterId], references: [id])
-  dependsOn   String?  @default("[]")
-  reminders   String?  @default("[]")
-  createdAt   DateTime @default(now())
+  id                 String              @id @default(cuid())
+  title              String
+  description        String?
+  dueDate            DateTime
+  status             String              @default("PENDING")
+  priority           String              @default("MEDIUM")
+  matterId           String
+  matter             Matter              @relation(fields: [matterId], references: [id])
+  dependsOn          String?             @default("[]")
+  reminders          String?             @default("[]")
+  createdAt          DateTime            @default(now())
+  calendarEventSyncs CalendarEventSync[]
 }
 
 model TimeEntry {
@@ -117,6 +164,8 @@ model TimeEntry {
   hours         Float
   billableHours Float?
   rate          Float?   @default(350)
+  taskCode      String?
+  activityCode  String?
   narrative     String?
   matterId      String
   matter        Matter   @relation(fields: [matterId], references: [id])
@@ -127,6 +176,7 @@ model TimeEntry {
   billed        Boolean  @default(false)
   invoiceId     String?
   invoice       Invoice? @relation(fields: [invoiceId], references: [id])
+  activityCapture ActivityCapture?
   createdAt     DateTime @default(now())
 }
 
@@ -170,20 +220,25 @@ model Clause {
 }
 
 model Client {
-  id        String    @id @default(cuid())
-  name      String
-  email     String?
-  phone     String?
-  company   String?
-  type      String    @default("INDIVIDUAL")
-  status    String    @default("LEAD")
-  notes     String?
-  firmId    String
-  firm      Firm      @relation(fields: [firmId], references: [id])
-  intakes   Intake[]
-  matters   Matter[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id             String          @id @default(cuid())
+  name           String
+  email          String?
+  phone          String?
+  company        String?
+  type           String          @default("INDIVIDUAL")
+  status         String          @default("LEAD")
+  notes          String?
+  firmId         String
+  firm           Firm            @relation(fields: [firmId], references: [id])
+  intakes        Intake[]
+  matters        Matter[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  portalTokens   PortalToken[]
+  trustAccounts  TrustAccount[]
+  kycRecords     KycRecord[]
+  communications Communication[]
+  activityCaptures ActivityCapture[]
 }
 
 model Intake {
@@ -208,24 +263,70 @@ model Intake {
 }
 
 model Invoice {
-  id         String      @id @default(cuid())
-  invoiceNo  String      @unique
-  matterId   String
-  matter     Matter      @relation(fields: [matterId], references: [id])
-  clientName String
-  amount     Float
-  tax        Float?      @default(0)
-  status     String      @default("DRAFT")
-  dueDate    DateTime?
-  paidDate   DateTime?
-  notes      String?
+  id             String      @id @default(cuid())
+  invoiceNo      String      @unique
+  matterId       String
+  matter         Matter      @relation(fields: [matterId], references: [id])
+  clientName     String
+  amount         Float
+  tax            Float?      @default(0)
+  status         String      @default("DRAFT")
+  dueDate        DateTime?
+  paidDate       DateTime?
+  notes          String?
+  currency       String?     @default("GBP")
+  vatRate        Float?      @default(0)
+  vatAmount      Float?      @default(0)
+  exchangeRate   Float?      @default(1)
+  baseCurrency   String?     @default("GBP")
+  amountInBase   Float?
   entries    TimeEntry[]
   firmId     String
   firm       Firm        @relation(fields: [firmId], references: [id])
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
 }
+ 
+model ActivityCapture {
+  id              String     @id @default(cuid())
+  firmId          String
+  sourcePlatform   String
+  sourceApp        String?
+  sourceDevice     String?
+  sourceLabel      String?
+  workType         String
+  title            String
+  description      String
+  narrative        String?
+  subject          String?
+  participantName  String?
+  participantEmail String?
+  durationMinutes  Int
+  startedAt        DateTime?
+  endedAt          DateTime?
+  matterId         String?
+  clientId         String?
+  userId           String?
+  status           String     @default("PENDING")
+  confidence       Float      @default(0)
+  matchReason      String?
+  rawMetadata      String?    @default("{}")
+  externalId       String?
+  timeEntryId      String?    @unique
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
+  firm             Firm       @relation(fields: [firmId], references: [id])
+  matter           Matter?    @relation(fields: [matterId], references: [id])
+  client           Client?    @relation(fields: [clientId], references: [id])
+  user             User?      @relation(fields: [userId], references: [id])
+  timeEntry        TimeEntry? @relation(fields: [timeEntryId], references: [id])
+
+  @@index([firmId])
+  @@index([status])
+  @@index([matterId])
+  @@index([createdAt])
+}
 model ClauseExtraction {
   id          String   @id @default(cuid())
   documentId  String
@@ -300,17 +401,17 @@ model AiMessage {
 }
 
 model DueDiligenceProject {
-  id          String                 @id @default(cuid())
-  firmId      String
-  matterId    String?
-  name        String
-  dealType    String
-  status      String                 @default("ACTIVE")
-  reportData  String?                @db.Text
-  createdAt   DateTime               @default(now())
-  updatedAt   DateTime               @updatedAt
-  firm        Firm                   @relation(fields: [firmId], references: [id])
-  documents   DueDiligenceDocument[]
+  id         String                 @id @default(cuid())
+  firmId     String
+  matterId   String?
+  name       String
+  dealType   String
+  status     String                 @default("ACTIVE")
+  reportData String?                @db.Text
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+  firm       Firm                   @relation(fields: [firmId], references: [id])
+  documents  DueDiligenceDocument[]
 
   @@index([firmId])
 }
@@ -330,17 +431,17 @@ model DueDiligenceDocument {
 }
 
 model LitigationCase {
-  id           String              @id @default(cuid())
+  id           String               @id @default(cuid())
   firmId       String
   matterId     String?
   name         String
   jurisdiction String
-  claimTypes   String              @default("[]")
-  facts        String              @db.Text
-  strategy     String?             @db.Text
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
-  firm         Firm                @relation(fields: [firmId], references: [id])
+  claimTypes   String               @default("[]")
+  facts        String               @db.Text
+  strategy     String?              @db.Text
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  firm         Firm                 @relation(fields: [firmId], references: [id])
   depositions  DepositionAnalysis[]
 
   @@index([firmId])
@@ -361,6 +462,7 @@ model WorkflowTemplate {
   name        String
   description String?
   trigger     String
+  matterType  String?
   conditions  String             @default("[]")
   actions     String             @default("[]")
   isActive    Boolean            @default(true)
@@ -369,6 +471,7 @@ model WorkflowTemplate {
   updatedAt   DateTime           @updatedAt
   firm        Firm               @relation(fields: [firmId], references: [id])
   instances   WorkflowInstance[]
+  steps       WorkflowStep[]
 
   @@index([firmId])
 }
@@ -411,10 +514,239 @@ model AuditLog {
   resourceType String
   resourceId   String?
   metadata     String   @default("{}")
+  before       String?
+  after        String?
   ipAddress    String?
+  userAgent    String?
   createdAt    DateTime @default(now())
   firm         Firm     @relation(fields: [firmId], references: [id])
+  user         User?    @relation(fields: [userId], references: [id])
 
   @@index([firmId])
   @@index([createdAt])
+}
+
+model ConflictCheck {
+  id             String   @id @default(cuid())
+  firmId         String
+  matterId       String?
+  checkedById    String
+  checkedAt      DateTime @default(now())
+  inputData      String   @db.Text
+  result         String   @db.Text
+  cleared        Boolean  @default(false)
+  waiverDocument String?
+  createdAt      DateTime @default(now())
+  firm           Firm     @relation(fields: [firmId], references: [id])
+  matter         Matter?  @relation(fields: [matterId], references: [id])
+  checkedBy      User     @relation(fields: [checkedById], references: [id])
+
+  @@index([firmId])
+  @@index([matterId])
+  @@index([checkedById])
+}
+
+model PortalToken {
+  id        String    @id @default(cuid())
+  firmId    String
+  clientId  String?
+  matterId  String?
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  firm      Firm      @relation(fields: [firmId], references: [id])
+  client    Client?   @relation(fields: [clientId], references: [id])
+  matter    Matter?   @relation(fields: [matterId], references: [id])
+
+  @@index([firmId])
+  @@index([clientId])
+  @@index([matterId])
+}
+
+model TrustAccount {
+  id           String             @id @default(cuid())
+  firmId       String
+  clientId     String
+  matterId     String?
+  balance      Float              @default(0)
+  currency     String             @default("USD")
+  createdAt    DateTime           @default(now())
+  firm         Firm               @relation(fields: [firmId], references: [id])
+  client       Client             @relation(fields: [clientId], references: [id])
+  matter       Matter?            @relation(fields: [matterId], references: [id])
+  transactions TrustTransaction[]
+
+  @@index([firmId])
+  @@index([clientId])
+  @@index([matterId])
+}
+
+model TrustTransaction {
+  id             String       @id @default(cuid())
+  trustAccountId String
+  type           String
+  amount         Float
+  description    String
+  balanceBefore  Float
+  balanceAfter   Float
+  authorizedById String
+  createdAt      DateTime     @default(now())
+  trustAccount   TrustAccount @relation(fields: [trustAccountId], references: [id])
+  authorizedBy   User         @relation(fields: [authorizedById], references: [id])
+
+  @@index([trustAccountId])
+  @@index([authorizedById])
+}
+
+model DocumentVersion {
+  id            String   @id @default(cuid())
+  documentId    String
+  versionNumber Int
+  content       String?  @db.Text
+  filename      String
+  size          Int
+  uploadedBy    String
+  createdAt     DateTime @default(now())
+  changeNote    String?
+  document      Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  uploader      User     @relation(fields: [uploadedBy], references: [id])
+
+  @@unique([documentId, versionNumber])
+  @@index([documentId])
+}
+
+model Communication {
+  id          String    @id @default(cuid())
+  firmId      String
+  matterId    String?
+  clientId    String?
+  createdById String?
+  direction   String
+  subject     String
+  body        String    @db.Text
+  from        String
+  to          String?
+  cc          String?
+  attachments String    @default("[]")
+  sentAt      DateTime?
+  importedAt  DateTime  @default(now())
+  encrypted   Boolean   @default(true)
+  firm        Firm      @relation(fields: [firmId], references: [id])
+  matter      Matter?   @relation(fields: [matterId], references: [id])
+  client      Client?   @relation(fields: [clientId], references: [id])
+  createdBy   User?     @relation(fields: [createdById], references: [id])
+
+  @@index([firmId])
+  @@index([matterId])
+  @@index([clientId])
+  @@index([createdById])
+}
+
+model KycRecord {
+  id                     String   @id @default(cuid())
+  firmId                 String
+  clientId               String
+  checkedAt              DateTime @default(now())
+  checkedById            String?
+  sanctionsResult        String   @db.Text
+  pepResult              String   @db.Text
+  idVerified             Boolean  @default(false)
+  sourceFundsDeclaration String?  @db.Text
+  overallStatus          String
+  notes                  String?
+  firm                   Firm     @relation(fields: [firmId], references: [id])
+  client                 Client   @relation(fields: [clientId], references: [id])
+  checkedBy              User?    @relation(fields: [checkedById], references: [id])
+
+  @@index([firmId])
+  @@index([clientId])
+}
+
+model WorkflowStep {
+  id            String           @id @default(cuid())
+  templateId    String
+  title         String
+  description   String?
+  daysFromStart Int
+  assignRole    String
+  taskType      String
+  dependsOnStep String?
+  createdAt     DateTime         @default(now())
+  template      WorkflowTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId])
+}
+
+model CalendarConnection {
+  id           String    @id @default(cuid())
+  firmId       String
+  userId       String
+  provider     String
+  accessToken  String    @db.Text
+  refreshToken String    @db.Text
+  calendarId   String?
+  syncStatus   String    @default("ACTIVE")
+  syncMode     String    @default("BIDIRECTIONAL")
+  lastSyncAt   DateTime?
+  lastError    String?   @db.Text
+  syncCursor   String?   @db.Text
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  firm         Firm      @relation(fields: [firmId], references: [id])
+  user         User      @relation(fields: [userId], references: [id])
+
+  calendarEventSyncs CalendarEventSync[]
+
+  @@index([firmId])
+  @@index([userId])
+}
+
+model CalendarEventSync {
+  id                   String   @id @default(cuid())
+  firmId               String
+  calendarConnectionId String
+  deadlineId           String
+  matterId             String?
+  provider             String
+  externalEventId      String
+  syncState            String   @default("SYNCED")
+  payloadJson          String?  @db.Text
+  lastSyncedAt         DateTime @default(now())
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  firm               Firm               @relation(fields: [firmId], references: [id])
+  calendarConnection CalendarConnection @relation(fields: [calendarConnectionId], references: [id], onDelete: Cascade)
+  deadline           Deadline           @relation(fields: [deadlineId], references: [id], onDelete: Cascade)
+  matter             Matter?            @relation(fields: [matterId], references: [id])
+
+  @@unique([calendarConnectionId, deadlineId])
+  @@index([firmId])
+  @@index([deadlineId])
+  @@index([matterId])
+}
+
+model SignatureRequest {
+  id                   String    @id @default(cuid())
+  signingToken         String    @unique @default(cuid())
+  firmId               String
+  documentId           String
+  createdById          String
+  provider             String
+  envelopeId           String?
+  status               String    @default("PENDING")
+  recipients           String    @default("[]")
+  completedDocumentUrl String?
+  completedAt          DateTime?
+  auditTrail           String?   @db.Text
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  firm                 Firm      @relation(fields: [firmId], references: [id])
+  document             Document  @relation(fields: [documentId], references: [id])
+  createdBy            User      @relation(fields: [createdById], references: [id])
+
+  @@index([firmId])
+  @@index([documentId])
+  @@index([createdById])
 }
