@@ -76,6 +76,8 @@ model User {
   calendarConnections CalendarConnection[]
   documentVersions    DocumentVersion[]
   kycRecordsChecked   KycRecord[]
+
+  @@index([firmId])
 }
 
 model Matter {
@@ -93,6 +95,7 @@ model Matter {
   client               Client?             @relation(fields: [clientId], references: [id])
   healthScore          Int?
   retentionPeriodYears Int?                @default(6)
+  deletedAt            DateTime?
   createdAt            DateTime            @default(now())
   updatedAt            DateTime            @updatedAt
   documents            Document[]
@@ -106,6 +109,13 @@ model Matter {
   communications       Communication[]
   portalTokens         PortalToken[]
   calendarEventSyncs   CalendarEventSync[]
+
+  @@index([firmId])
+  @@index([status])
+  @@index([clientId])
+  @@index([assignedTo])
+  @@index([deletedAt])
+  @@index([createdAt])
 }
 
 model Document {
@@ -125,6 +135,7 @@ model Document {
   uploadedBy         String
   uploader           User               @relation(fields: [uploadedBy], references: [id])
   createdAt          DateTime           @default(now())
+  deletedAt          DateTime?
   sharedWithClientAt DateTime?
   sharedById         String?
   signatureStatus    String             @default("NONE")
@@ -132,6 +143,11 @@ model Document {
   clauseExtractions  ClauseExtraction[]
   versions           DocumentVersion[]
   signatureRequests  SignatureRequest[]
+
+  @@index([matterId])
+  @@index([uploadedBy])
+  @@index([deletedAt])
+  @@index([createdAt])
 }
 
 model DocumentChunk {
@@ -141,6 +157,8 @@ model DocumentChunk {
   content    String
   chunkIndex Int
   embedding  String?
+
+  @@index([documentId])
 }
 
 model Deadline {
@@ -156,28 +174,37 @@ model Deadline {
   reminders          String?             @default("[]")
   createdAt          DateTime            @default(now())
   calendarEventSyncs CalendarEventSync[]
+
+  @@index([matterId])
+  @@index([dueDate])
+  @@index([status])
 }
 
 model TimeEntry {
-  id            String   @id @default(cuid())
-  description   String
-  hours         Float
-  billableHours Float?
-  rate          Float?   @default(350)
-  taskCode      String?
-  activityCode  String?
-  narrative     String?
-  matterId      String
-  matter        Matter   @relation(fields: [matterId], references: [id])
-  userId        String
-  user          User     @relation(fields: [userId], references: [id])
-  date          DateTime @default(now())
-  billable      Boolean  @default(true)
-  billed        Boolean  @default(false)
-  invoiceId     String?
-  invoice       Invoice? @relation(fields: [invoiceId], references: [id])
+  id              String          @id @default(cuid())
+  description     String
+  hours           Float
+  billableHours   Float?
+  rate            Float?          @default(350)
+  taskCode        String?
+  activityCode    String?
+  narrative       String?
+  matterId        String
+  matter          Matter          @relation(fields: [matterId], references: [id])
+  userId          String
+  user            User            @relation(fields: [userId], references: [id])
+  date            DateTime        @default(now())
+  billable        Boolean         @default(true)
+  billed          Boolean         @default(false)
+  invoiceId       String?
+  invoice         Invoice?        @relation(fields: [invoiceId], references: [id])
   activityCapture ActivityCapture?
-  createdAt     DateTime @default(now())
+  createdAt       DateTime        @default(now())
+
+  @@index([matterId])
+  @@index([userId])
+  @@index([billed])
+  @@index([date])
 }
 
 model ResearchQuery {
@@ -189,6 +216,9 @@ model ResearchQuery {
   userId       String
   user         User     @relation(fields: [userId], references: [id])
   createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model Draft {
@@ -202,6 +232,9 @@ model Draft {
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([matterId])
 }
 
 model Clause {
@@ -217,28 +250,35 @@ model Clause {
   isStandard   Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  @@index([firmId])
 }
 
 model Client {
-  id             String          @id @default(cuid())
-  name           String
-  email          String?
-  phone          String?
-  company        String?
-  type           String          @default("INDIVIDUAL")
-  status         String          @default("LEAD")
-  notes          String?
-  firmId         String
-  firm           Firm            @relation(fields: [firmId], references: [id])
-  intakes        Intake[]
-  matters        Matter[]
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  portalTokens   PortalToken[]
-  trustAccounts  TrustAccount[]
-  kycRecords     KycRecord[]
-  communications Communication[]
+  id               String           @id @default(cuid())
+  name             String
+  email            String?
+  phone            String?
+  company          String?
+  type             String           @default("INDIVIDUAL")
+  status           String           @default("LEAD")
+  notes            String?
+  firmId           String
+  firm             Firm             @relation(fields: [firmId], references: [id])
+  deletedAt        DateTime?
+  intakes          Intake[]
+  matters          Matter[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  portalTokens     PortalToken[]
+  trustAccounts    TrustAccount[]
+  kycRecords       KycRecord[]
+  communications   Communication[]
   activityCaptures ActivityCapture[]
+
+  @@index([firmId])
+  @@index([status])
+  @@index([deletedAt])
 }
 
 model Intake {
@@ -260,36 +300,43 @@ model Intake {
   aiNotes     String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([firmId])
+  @@index([status])
 }
 
 model Invoice {
-  id             String      @id @default(cuid())
-  invoiceNo      String      @unique
-  matterId       String
-  matter         Matter      @relation(fields: [matterId], references: [id])
-  clientName     String
-  amount         Float
-  tax            Float?      @default(0)
-  status         String      @default("DRAFT")
-  dueDate        DateTime?
-  paidDate       DateTime?
-  notes          String?
-  currency       String?     @default("GBP")
-  vatRate        Float?      @default(0)
-  vatAmount      Float?      @default(0)
-  exchangeRate   Float?      @default(1)
-  baseCurrency   String?     @default("GBP")
-  amountInBase   Float?
-  entries    TimeEntry[]
-  firmId     String
-  firm       Firm        @relation(fields: [firmId], references: [id])
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  id           String      @id @default(cuid())
+  invoiceNo    String      @unique
+  matterId     String
+  matter       Matter      @relation(fields: [matterId], references: [id])
+  clientName   String
+  amount       Float
+  tax          Float?      @default(0)
+  status       String      @default("DRAFT")
+  dueDate      DateTime?
+  paidDate     DateTime?
+  notes        String?
+  currency     String?     @default("GBP")
+  vatRate      Float?      @default(0)
+  vatAmount    Float?      @default(0)
+  exchangeRate Float?      @default(1)
+  baseCurrency String?     @default("GBP")
+  amountInBase Float?
+  entries      TimeEntry[]
+  firmId       String
+  firm         Firm        @relation(fields: [firmId], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([firmId])
+  @@index([matterId])
+  @@index([status])
 }
- 
+
 model ActivityCapture {
-  id              String     @id @default(cuid())
-  firmId          String
+  id               String     @id @default(cuid())
+  firmId           String
   sourcePlatform   String
   sourceApp        String?
   sourceDevice     String?
@@ -315,7 +362,6 @@ model ActivityCapture {
   timeEntryId      String?    @unique
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
-
   firm             Firm       @relation(fields: [firmId], references: [id])
   matter           Matter?    @relation(fields: [matterId], references: [id])
   client           Client?    @relation(fields: [clientId], references: [id])
@@ -327,6 +373,7 @@ model ActivityCapture {
   @@index([matterId])
   @@index([createdAt])
 }
+
 model ClauseExtraction {
   id          String   @id @default(cuid())
   documentId  String
@@ -337,6 +384,8 @@ model ClauseExtraction {
   notes       String?
   isDeviation Boolean  @default(false)
   createdAt   DateTime @default(now())
+
+  @@index([documentId])
 }
 
 model KnowledgeDocument {
@@ -524,6 +573,7 @@ model AuditLog {
 
   @@index([firmId])
   @@index([createdAt])
+  @@index([resourceType])
 }
 
 model ConflictCheck {
@@ -679,23 +729,22 @@ model WorkflowStep {
 }
 
 model CalendarConnection {
-  id           String    @id @default(cuid())
-  firmId       String
-  userId       String
-  provider     String
-  accessToken  String    @db.Text
-  refreshToken String    @db.Text
-  calendarId   String?
-  syncStatus   String    @default("ACTIVE")
-  syncMode     String    @default("BIDIRECTIONAL")
-  lastSyncAt   DateTime?
-  lastError    String?   @db.Text
-  syncCursor   String?   @db.Text
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  firm         Firm      @relation(fields: [firmId], references: [id])
-  user         User      @relation(fields: [userId], references: [id])
-
+  id                 String              @id @default(cuid())
+  firmId             String
+  userId             String
+  provider           String
+  accessToken        String              @db.Text
+  refreshToken       String              @db.Text
+  calendarId         String?
+  syncStatus         String              @default("ACTIVE")
+  syncMode           String              @default("BIDIRECTIONAL")
+  lastSyncAt         DateTime?
+  lastError          String?             @db.Text
+  syncCursor         String?             @db.Text
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  firm               Firm                @relation(fields: [firmId], references: [id])
+  user               User                @relation(fields: [userId], references: [id])
   calendarEventSyncs CalendarEventSync[]
 
   @@index([firmId])
@@ -703,23 +752,22 @@ model CalendarConnection {
 }
 
 model CalendarEventSync {
-  id                   String   @id @default(cuid())
+  id                   String             @id @default(cuid())
   firmId               String
   calendarConnectionId String
   deadlineId           String
   matterId             String?
   provider             String
   externalEventId      String
-  syncState            String   @default("SYNCED")
-  payloadJson          String?  @db.Text
-  lastSyncedAt         DateTime @default(now())
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
-
-  firm               Firm               @relation(fields: [firmId], references: [id])
-  calendarConnection CalendarConnection @relation(fields: [calendarConnectionId], references: [id], onDelete: Cascade)
-  deadline           Deadline           @relation(fields: [deadlineId], references: [id], onDelete: Cascade)
-  matter             Matter?            @relation(fields: [matterId], references: [id])
+  syncState            String             @default("SYNCED")
+  payloadJson          String?            @db.Text
+  lastSyncedAt         DateTime           @default(now())
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  firm                 Firm               @relation(fields: [firmId], references: [id])
+  calendarConnection   CalendarConnection @relation(fields: [calendarConnectionId], references: [id], onDelete: Cascade)
+  deadline             Deadline           @relation(fields: [deadlineId], references: [id], onDelete: Cascade)
+  matter               Matter?            @relation(fields: [matterId], references: [id])
 
   @@unique([calendarConnectionId, deadlineId])
   @@index([firmId])

@@ -206,6 +206,7 @@ export async function DELETE(
     ipAddress: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? undefined,
   });
 
-  await prisma.matter.delete({ where: { id: params.id } });
+  // Soft delete — never hard delete matters (retention requirement)
+  await prisma.matter.update({ where: { id: params.id }, data: { deletedAt: new Date() } });
   return NextResponse.json({ success: true });
 }

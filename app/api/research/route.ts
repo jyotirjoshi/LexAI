@@ -7,6 +7,7 @@ import { logAuditEvent } from '@/lib/audit';
 import { retrieveKnowledgeContext } from '@/lib/rag';
 import { hasRole } from '@/lib/rbac';
 import { truncateText } from '@/lib/ai-utils';
+import { cacheGet, cacheSet, cacheKey } from '@/lib/cache';
 
 export async function GET(req: NextRequest) {
   try {
@@ -70,11 +71,20 @@ export async function POST(req: NextRequest) {
           .join('\n')
       : '';
 
+    // Cache by (question + jurisdiction) key — 24h TTL
+    const ck = cacheKey('research', question.trim(), jurisdiction || 'Federal');
+    const cached = await cacheGet<ReturnType<typeof legalResearch> extends Promise<infer T> ? T : never>(ck);
+    if (cached) {
+      return NextResponse.json({ result: cached, cached: true });
+    }
+
     const result = await legalResearch(
       truncateText(question, 2000),
       jurisdiction || 'Federal',
       ragContext
     );
+
+    await cacheSet(ck, result);
 
     // Save to database
     const query = await prisma.researchQuery.create({

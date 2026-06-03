@@ -10,6 +10,7 @@ interface LlmEnvConfig {
   apiKey?: string;
   baseURL: string;
   model: string;
+  defaultHeaders?: Record<string, string>;
 }
 
 function parseFallbackModels(): string[] {
@@ -21,10 +22,7 @@ function parseFallbackModels(): string[] {
 }
 
 function buildDefaultHeaders(baseURL: string): Record<string, string> | undefined {
-  if (!baseURL.includes('openrouter.ai')) {
-    return undefined;
-  }
-
+  if (!baseURL.includes('openrouter.ai')) return undefined;
   return {
     'HTTP-Referer': process.env.AI_SITE_URL || 'http://localhost:3000',
     'X-Title': process.env.AI_APP_NAME || 'LexAI',
@@ -36,17 +34,31 @@ export function getLlmConfig(): LlmConfig {
 }
 
 function toClientConfig(env: LlmEnvConfig): LlmConfig {
-  const defaultHeaders = buildDefaultHeaders(env.baseURL);
+  const defaultHeaders = env.defaultHeaders ?? buildDefaultHeaders(env.baseURL);
   const client = new OpenAI({
     apiKey: env.apiKey,
     baseURL: env.baseURL,
     ...(defaultHeaders ? { defaultHeaders } : {}),
   });
-
   return { client, model: env.model };
 }
 
 export function getLlmConfigs(): LlmConfig[] {
+  // Mistral AI — OpenAI-compatible endpoint
+  const mistral: LlmEnvConfig = {
+    apiKey: process.env.MISTRAL_API_KEY,
+    baseURL: 'https://api.mistral.ai/v1',
+    model: process.env.MISTRAL_MODEL || 'mistral-large-latest',
+  };
+
+  // NVIDIA NIM — OpenAI-compatible, free tier
+  const nvidia: LlmEnvConfig = {
+    apiKey: process.env.NVIDIA_API_KEY,
+    baseURL: 'https://integrate.api.nvidia.com/v1',
+    model: process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct',
+  };
+
+  // OpenRouter (Claude / fallback)
   const primary: LlmEnvConfig = {
     apiKey: process.env.AI_API_KEY,
     baseURL: process.env.AI_BASE_URL || 'https://openrouter.ai/api/v1',
@@ -65,13 +77,18 @@ export function getLlmConfigs(): LlmConfig[] {
     model: process.env.AI_GAMMA4_MODEL || 'gamma-4',
   };
 
-  const configs = [gamma, primary, ...fallbackModels]
+  // Priority: Mistral → NVIDIA → Gamma → OpenRouter → fallbacks
+  const configs = [mistral, nvidia, gamma, primary, ...fallbackModels]
     .filter((cfg) => cfg.apiKey && cfg.apiKey !== 'your-api-key-here')
     .map((cfg) => toClientConfig(cfg))
-    .filter((cfg, index, all) => all.findIndex((other) => other.model === cfg.model && other.client.baseURL === cfg.client.baseURL) === index);
+    .filter((cfg, index, all) =>
+      all.findIndex(
+        (other) => other.model === cfg.model && other.client.baseURL === cfg.client.baseURL
+      ) === index
+    );
 
   if (configs.length === 0) {
-    throw new Error('AI model is not configured. Set AI_API_KEY or AI_GAMMA4_KEY with model settings.');
+    throw new Error('AI model is not configured. Set MISTRAL_API_KEY, NVIDIA_API_KEY, or AI_API_KEY.');
   }
 
   return configs;

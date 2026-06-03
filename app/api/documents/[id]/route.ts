@@ -93,7 +93,8 @@ export async function DELETE(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    await prisma.document.delete({ where: { id: params.id } });
+    // Soft delete — preserve for audit/retention
+    await prisma.document.update({ where: { id: params.id }, data: { deletedAt: new Date() } });
     return NextResponse.json({ message: 'Document deleted' });
   } catch (error) {
     console.error('Document delete error:', error);

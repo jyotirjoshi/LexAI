@@ -5,14 +5,6 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/db';
 
-const resolvedNextAuthUrl =
-  process.env.NEXTAUTH_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined);
-
-if (!process.env.NEXTAUTH_URL && resolvedNextAuthUrl) {
-  process.env.NEXTAUTH_URL = resolvedNextAuthUrl;
-}
-
 export const authOptions: AuthOptions = {
   providers: [
     CredentialsProvider({
@@ -22,9 +14,7 @@ export const authOptions: AuthOptions = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null;
-        }
+        if (!credentials?.email || !credentials?.password) return null;
 
         const normalizedEmail = credentials.email.trim().toLowerCase();
 
@@ -78,4 +68,6 @@ export const authOptions: AuthOptions = {
     error: '/login',
   },
   secret: process.env.NEXTAUTH_SECRET,
+  // Trust the NEXTAUTH_URL env var — do not override it
+  useSecureCookies: process.env.NODE_ENV === 'production',
 };

@@ -35,6 +35,7 @@ export async function GET(req: NextRequest) {
 
   const where = {
     firmId: user.firmId,
+    deletedAt: null,
     ...(status ? { status } : {}),
     ...(type ? { type } : {}),
     ...(clientId ? { clientId } : {}),

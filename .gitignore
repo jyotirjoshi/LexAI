@@ -12,6 +12,7 @@ build/
 .env
 .env.local
 .env.production
+.env.production.local
 
 # Database
 prisma/dev.db
@@ -25,8 +26,14 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+bash.exe.stackdump
 
 # Vercel
 .vercel
 
-.vercel
+# Secrets / scratch files in scripts
+scripts/*.txt
+
+# Editor
+.vscode/
+.codex/

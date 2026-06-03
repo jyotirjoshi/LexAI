@@ -5,9 +5,19 @@
   "regions": ["bom1"],
   "functions": {
     "app/api/documents/upload/route.ts": { "maxDuration": 60 },
-    "app/api/research/route.ts": { "maxDuration": 30 },
-    "app/api/drafts/route.ts": { "maxDuration": 30 },
-    "app/api/documents/[id]/extract-clauses/route.ts": { "maxDuration": 30 },
-    "app/api/documents/compare/route.ts": { "maxDuration": 30 }
+    "app/api/research/route.ts": { "maxDuration": 60 },
+    "app/api/research/memo/route.ts": { "maxDuration": 60 },
+    "app/api/drafts/route.ts": { "maxDuration": 60 },
+    "app/api/assistant/route.ts": { "maxDuration": 60 },
+    "app/api/documents/[id]/extract-clauses/route.ts": { "maxDuration": 60 },
+    "app/api/documents/[id]/extract-obligations/route.ts": { "maxDuration": 60 },
+    "app/api/documents/[id]/query/route.ts": { "maxDuration": 60 },
+    "app/api/documents/[id]/redline/route.ts": { "maxDuration": 60 },
+    "app/api/documents/compare/route.ts": { "maxDuration": 60 },
+    "app/api/matters/[id]/predict/route.ts": { "maxDuration": 60 },
+    "app/api/due-diligence/route.ts": { "maxDuration": 60 },
+    "app/api/kyc/check/route.ts": { "maxDuration": 30 },
+    "app/api/forms/generate/route.ts": { "maxDuration": 30 },
+    "app/api/billing/invoice/route.ts": { "maxDuration": 30 }
   }
 }

@@ -16,6 +16,8 @@ import prisma from '@/lib/db';
 import { logAction, AUDIT_ACTIONS } from '@/lib/audit';
 import { analyzeDocument } from '@/lib/anthropic';
 import { indexChunkContent } from '@/lib/rag';
+import { enqueueDocumentAnalysis } from '@/lib/queue';
+import { cacheGet, cacheSet, cacheKey } from '@/lib/cache';
 
 // ── Text Extraction ────────────────────────────────────────────────────────
 
@@ -138,6 +140,7 @@ export async function GET(req: NextRequest) {
 
   const where = {
     uploader: { firmId: user.firmId },
+    deletedAt: null,
     ...(matterId ? { matterId } : {}),
     ...(q ? {
       OR: [
@@ -242,58 +245,26 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  // Run AI analysis asynchronously (don't block the response)
-  const runAiAnalysis = async () => {
-    if (!text || skipAI) return;
-
-    try {
-      const analysis = await analyzeDocument(text);
-
+  // Enqueue AI analysis — non-blocking, queued processing
+  if (!skipAI && text) {
+    // Check cache first to avoid redundant AI calls
+    const ck = cacheKey('doc-analysis', text.slice(0, 500));
+    const cached = await cacheGet<{ summary: string; riskScore: number; riskFactors: string[]; keyTerms: string[]; parties: string[] }>(ck);
+    if (cached) {
       await prisma.document.update({
         where: { id: document.id },
         data: {
-          summary: analysis.summary,
-          riskScore: analysis.riskScore,
-          riskFactors: JSON.stringify(analysis.riskFactors),
-          keyTerms: JSON.stringify(analysis.keyTerms),
-          parties: JSON.stringify(analysis.parties),
+          summary: cached.summary,
+          riskScore: cached.riskScore,
+          riskFactors: JSON.stringify(cached.riskFactors),
+          keyTerms: JSON.stringify(cached.keyTerms),
+          parties: JSON.stringify(cached.parties),
         },
       });
-
-      // Chunk and index into document chunks for per-document RAG
-      const chunks = chunkText(text);
-      if (chunks.length > 0) {
-        const chunkRecords = await prisma.documentChunk.createMany({
-          data: chunks.map((content, idx) => ({
-            documentId: document.id,
-            content,
-            chunkIndex: idx,
-          })),
-        });
-        void chunkRecords; // suppress unused warning
-      }
-
-      // Also index into knowledge base if it's a knowledge document
-      // (this allows knowledge base search to find document content)
-      if (matterId) {
-        // Index meaningful chunks into document for matter-level search
-        const firstChunks = chunks.slice(0, 20);
-        for (const chunk of firstChunks) {
-          try {
-            await prisma.documentChunk.updateMany({
-              where: { documentId: document.id, content: chunk },
-              data: { embedding: null }, // placeholder for future vector embeddings
-            });
-          } catch { /* skip */ }
-        }
-      }
-    } catch (err) {
-      console.error('[Documents] AI analysis failed:', err);
+    } else {
+      enqueueDocumentAnalysis(document.id, user.firmId, user.id, text);
     }
-  };
-
-  // Fire and forget AI analysis
-  runAiAnalysis().catch(console.error);
+  }
 
   // Audit log
   await logAction({
